@@ -13,6 +13,7 @@ and **GitHub Spec Kit**, written while building it. One file per step.
 | 06 | [Tasks](06-tasks.md) | Task list: format, phases, MVP, parallel tasks |
 | 07 | [Implement](07-implement.md) | Running implementation, scope, keeping docs in sync |
 | 08 | [Change in progress](08-change-in-progress.md) | Changing an unfinished feature the SDD way |
+| 09 | [Git branches](09-git-branches.md) | Spec Kit git extension, branch per feature, pull requests |
 
 ## The big picture
 
