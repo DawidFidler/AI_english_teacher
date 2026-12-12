@@ -36,10 +36,27 @@ Responses:
 
 Creates a one-use ephemeral Gemini Live token. Requires `Authorization: Bearer <access_token>`.
 
+Request (optional body):
+
+```json
+{ "talk_mode": "auto" }
+```
+
+- `talk_mode`: `"auto"` (default) or `"button"`; any other value → 422. It selects the
+  turn-taking settings locked into the token (research R12).
+
 Response `200`:
 
 ```json
-{ "token": "auth_tokens/...", "model": "gemini-4-live", "expires_at": "2026-12-12T12:30:00Z" }
+{
+  "token": "auth_tokens/...",
+  "model": "gemini-4-live",
+  "api_version": "v1alpha",
+  "talk_mode": "auto",
+  "expires_at": "2026-12-12T12:30:00Z",
+  "kickoff_message": "The learner is ready. Please greet them and start the conversation.",
+  "wrap_up_message": "Time is almost up. Please say a short, friendly goodbye now ..."
+}
 ```
 
 | Status | When |
@@ -48,7 +65,9 @@ Response `200`:
 | 503 `{"error": "service_unavailable"}` | Gemini refused (e.g. free-tier limit reached) |
 
 The token is locked to the model, voice, response modality AUDIO, transcription settings and the
-server-side system instruction (see research R2).
+server-side system instruction (see research R2). `api_version` tells the browser which API version
+to connect with (the JS SDK supports ephemeral tokens on `v1alpha`; see `LIVE_API_VERSION` in config).
+The kick-off and wrap-up texts come from the server so all prompts live in one place.
 
 ## `POST /api/feedback`
 

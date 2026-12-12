@@ -116,6 +116,8 @@ and no CORS. Folders are flat (no `models/`, `services/` layers) because the app
 | `FEEDBACK_MODEL` | `gemini-2.5-flash-lite` | research R6 |
 | `MAX_AUDIO_BYTES` | 15 MB | contracts |
 | `MIN_USER_WORDS` | 15 | spec edge case "almost nothing said" |
+| `TALK_MODES` | `auto`, `button` (default `auto`) | FR-018, research R12 |
+| `AUTO_SILENCE_MS` | 2000 | FR-019, research R12 |
 | `GEMINI_API_KEY`, `APP_PASSCODE` | env vars only | Principle IV |
 
 Session timing values are sent to the browser in the `/api/unlock` response, so the frontend has
@@ -124,9 +126,9 @@ no hard-coded numbers.
 ### Main flows
 
 1. **Unlock**: passcode view → `POST /api/unlock` → access token in a JS variable.
-2. **Start**: tap Start → create AudioContext + mic → `POST /api/live-token` → connect to Gemini
+2. **Start**: choose talk mode → tap Start → create AudioContext + mic → `POST /api/live-token` (with `talk_mode`) → connect to Gemini
    Live → send a short "start the conversation" message so the partner speaks first (FR-003).
-3. **Talk**: mic PCM chunks → Live; audio replies → playback queue; transcription fragments →
+3. **Talk**: mic PCM chunks → Live (button mode: only between `activityStart` on "Speak" and `activityEnd` on "Done"); audio replies → playback queue; transcription fragments →
    transcript; `interrupted` → clear playback.
 4. **End**: 4:40 wrap-up message → goodbye → close (or End tap / 5:30 hard stop / error).
 5. **Feedback**: `POST /api/feedback` with transcript + WAV → render mistakes, pronunciation,

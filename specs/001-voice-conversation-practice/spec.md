@@ -75,6 +75,42 @@ Scenario: User sees session status
   When the user looks at the screen
   Then they can see that the session is active
   And they can see how much time is left
+
+Scenario: Short thinking pause does not trigger a reply
+  Given a session is running in automatic talk mode
+  And the user is speaking
+  When the user pauses for about 1 second to think
+  And continues speaking
+  Then the partner does not start replying during the pause
+
+Scenario: Partner replies after the user has finished
+  Given a session is running in automatic talk mode
+  When the user stops speaking for about 2 seconds
+  Then the partner starts replying
+
+Scenario: User chooses button talk mode
+  Given the start screen is shown
+  When the user selects button talk mode
+  And taps Start
+  Then the session starts in button talk mode
+
+Scenario: Long pause does not trigger a reply in button talk mode
+  Given a session is running in button talk mode
+  And the user has tapped "Speak"
+  When the user is silent for 10 seconds
+  Then the partner does not reply
+
+Scenario: Partner replies after "Done" in button talk mode
+  Given a session is running in button talk mode
+  And the user has tapped "Speak" and said something
+  When the user taps "Done"
+  Then the partner replies
+
+Scenario: User interrupts the partner in button talk mode
+  Given a session is running in button talk mode
+  And the partner is speaking
+  When the user taps "Speak"
+  Then the partner stops speaking
 ```
 
 ---
@@ -233,6 +269,13 @@ Scenario: Repeated wrong attempts are temporarily blocked
   device.
 - **FR-017**: After 5 wrong passcode attempts in a row, further attempts MUST be refused for a
   few minutes (target: 5 minutes).
+- **FR-018**: The user MUST be able to choose a talk mode on the start screen before each
+  session: **automatic** (default) or **button**.
+- **FR-019**: In automatic talk mode the partner MUST NOT start replying during a pause shorter
+  than about 2 seconds (target: 2 seconds, adjustable without changing the spec).
+- **FR-020**: In button talk mode the user taps "Speak" before talking and "Done" after
+  talking; the partner MUST reply only after "Done", however long the user's pauses are.
+  Tapping "Speak" while the partner is talking MUST stop the partner.
 
 ### Key Entities
 
@@ -259,6 +302,8 @@ Scenario: Repeated wrong attempts are temporarily blocked
 - **SC-006**: Running the app for 10 minutes a day for a month costs nothing.
 - **SC-007**: The user (owner) rates the conversation as "natural enough to practise with" after
   one week of daily use.
+- **SC-008**: In automatic talk mode, thinking pauses of about 1 second do not trigger a reply
+  in at least 9 of 10 tries.
 
 ## Assumptions
 
@@ -288,3 +333,7 @@ Scenario: Repeated wrong attempts are temporarily blocked
   FR-017); replaces the earlier "entered once per device" answer.
 - Format change (owner request): acceptance scenarios rewritten as multi-line Gherkin blocks
   (Given / When / Then on separate lines). Behaviour unchanged.
+- Change request after the first real conversation (owner): the partner started talking during
+  short thinking pauses, which is unpleasant for weaker speakers. → A: Patient automatic mode
+  (reply after about 2 s of silence) plus an optional button talk mode ("Speak" / "Done"),
+  chosen on the start screen (FR-018 to FR-020, SC-008).

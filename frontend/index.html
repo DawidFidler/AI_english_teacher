@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>AI English Teacher</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <h1 class="title">English Practice</h1>
+
+    <!-- View 1: passcode (User Story 3) -->
+    <section id="view-passcode" class="view">
+      <form id="passcode-form" class="card" autocomplete="off">
+        <label for="passcode-input">Passcode</label>
+        <input id="passcode-input" type="password" inputmode="text" autocomplete="off" required>
+        <button type="submit" class="button primary">Unlock</button>
+        <p id="passcode-error" class="message error" role="alert" hidden></p>
+      </form>
+    </section>
+
+    <!-- View 2: start (User Story 1) -->
+    <section id="view-start" class="view" hidden>
+      <div class="card center">
+        <p class="lead">Ready for 5 minutes of English conversation?</p>
+        <fieldset class="talk-mode">
+          <legend>How do you want to talk?</legend>
+          <label><input type="radio" name="talk-mode" value="auto" checked> Automatic - the partner replies after a pause</label>
+          <label><input type="radio" name="talk-mode" value="button"> Button - tap "Speak", then "Done"</label>
+        </fieldset>
+        <button id="start-button" type="button" class="button primary big">Start</button>
+        <p id="start-error" class="message error" role="alert" hidden></p>
+      </div>
+    </section>
+
+    <!-- View 3: session (User Story 1) -->
+    <section id="view-session" class="view" hidden>
+      <div class="card center">
+        <p id="session-status" class="status">Connecting…</p>
+        <p id="session-timer" class="timer" aria-live="off">5:00</p>
+        <p id="session-hint" class="hint">Just speak - your partner is listening.</p>
+        <button id="speak-button" type="button" class="button speak big" hidden>Speak</button>
+        <button id="end-button" type="button" class="button danger">End</button>
+      </div>
+    </section>
+
+    <!-- View 4: feedback (User Story 2) -->
+    <section id="view-feedback" class="view" hidden>
+      <div class="card">
+        <p id="feedback-status" class="status">Analysing your conversation…</p>
+        <p id="feedback-error" class="message error" role="alert" hidden></p>
+        <div id="feedback-content"></div>
+        <h2>Transcript</h2>
+        <ol id="transcript" class="transcript"></ol>
+        <button id="new-conversation-button" type="button" class="button primary">New conversation</button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

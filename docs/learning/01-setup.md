@@ -100,7 +100,37 @@ understands the imports and the Testing panel can run pytest.
 **On this machine**: create `.venv` from the installed (signed) Python 3.15. Do not let uv
 download its own Python build - Smart App Control may block it, like `specify.exe`.
 
+The same applies to launchers inside `.venv\Scripts\` (`uvicorn.exe`, `pytest.exe`): run them
+as `uv run python -m uvicorn ...` and `uv run python -m pytest`.
+
 `.venv/` is gitignored: it is rebuilt from `requirements*.txt`, never committed.
+
+### Is the virtual environment active?
+
+- Terminal prompt starts with `(.venv)` → activated (VS Code does it automatically once
+  `.venv` is the selected interpreter).
+- VS Code status bar (bottom right) shows the interpreter, e.g. `3.15.0 ('.venv': venv)`.
+- Check in the terminal: `(Get-Command python).Source` should point into `.venv\Scripts\`.
+- With `uv run ...` activation does not matter: uv always uses the project's `.venv`.
+
+## The run command explained
+
+```powershell
+uv run --env-file .env python -m uvicorn app.main:create_app --factory --app-dir backend --reload
+```
+
+| Part | Meaning |
+|------|---------|
+| `uv run` | run the following command inside the project's `.venv` |
+| `--env-file .env` | load variables from `.env` (API key, passcode) as environment variables - read **once** at start |
+| `python -m uvicorn` | start the uvicorn web server through the signed Python (not the blocked `uvicorn.exe`) |
+| `app.main:create_app` | module `app/main.py`, object `create_app` |
+| `--factory` | `create_app` is a function that **builds** the app - call it first |
+| `--app-dir backend` | look for the `app` package inside the `backend/` folder |
+| `--reload` | restart automatically when `.py` files change (development only; not `.env`) |
+
+Defaults: host `127.0.0.1` (only this computer), port `8000`. On Render the start command adds
+`--host 0.0.0.0 --port $PORT` (reachable from outside, port chosen by the host) and no `--reload`.
 
 ## Key takeaways
 

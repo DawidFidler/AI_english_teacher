@@ -32,10 +32,10 @@ passcode). Phase 5 (US3) adds the lock-out and the remaining passcode behaviour.
 
 **Purpose**: Project skeleton and dependencies
 
-- [ ] T001 Create folders `backend/app/`, `backend/tests/`, `frontend/` with an empty `backend/app/__init__.py`, per plan.md "Source Code"
-- [ ] T002 [P] Create `backend/requirements.txt` (fastapi, uvicorn, google-genai) and `backend/requirements-dev.txt` (`-r requirements.txt`, pytest, httpx), per research.md R9
-- [ ] T003 [P] Create `.env.example` in the repository root with empty `GEMINI_API_KEY=` and `APP_PASSCODE=`
-- [ ] T004 Create the local virtual environment and install dev dependencies with uv, per quickstart.md step 2; confirm `python -c "import fastapi, google.genai"` works (`backend/requirements-dev.txt`)
+- [X] T001 Create folders `backend/app/`, `backend/tests/`, `frontend/` with an empty `backend/app/__init__.py`, per plan.md "Source Code"
+- [X] T002 [P] Create `backend/requirements.txt` (fastapi, uvicorn, google-genai) and `backend/requirements-dev.txt` (`-r requirements.txt`, pytest, httpx), per research.md R9
+- [X] T003 [P] Create `.env.example` in the repository root with empty `GEMINI_API_KEY=` and `APP_PASSCODE=`
+- [X] T004 Create the local virtual environment and install dev dependencies with uv, per quickstart.md step 2; confirm `python -c "import fastapi, google.genai"` works (`backend/requirements-dev.txt`)
 
 ---
 
@@ -45,15 +45,15 @@ passcode). Phase 5 (US3) adds the lock-out and the remaining passcode behaviour.
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T005 Implement `backend/app/config.py`: every setting from plan.md "Central configuration" as module-level constants; read `GEMINI_API_KEY` and `APP_PASSCODE` from environment variables and fail with a clear error at startup if either is missing
-- [ ] T006 Implement `backend/app/access.py`: `AccessGuard` class with an injectable clock; passcode check using `hmac.compare_digest`; issue random 32-byte URL-safe access tokens valid `ACCESS_TOKEN_TTL_SECONDS`; validate and drop expired tokens (data-model.md `AccessGuard.access_tokens`). No lock-out yet
-- [ ] T007 Implement `backend/app/main.py`: FastAPI app, `GET /healthz`, `POST /api/unlock` (200 with `access_token`, `expires_in`, `session_seconds`, `wrap_up_at_seconds`, `hard_stop_seconds`; 401 `wrong_passcode`; 422) per contracts/api.md, a reusable `require_access` dependency reading `Authorization: Bearer`, error body format `{"error", "message"}`, and static serving of `frontend/` at `/`
-- [ ] T008 [P] Write `backend/tests/conftest.py` (test env vars, fake clock, TestClient fixture) and `backend/tests/test_access.py`: correct/wrong passcode, token issued, token expires after TTL, unknown token rejected
-- [ ] T009 Write `backend/tests/test_api.py`: `/healthz` 200; `/api/unlock` 200 body shape, 401 wrong passcode, 422 missing body
-- [ ] T010 [P] Create `frontend/index.html` with four views (passcode, start, session, feedback), only one visible at a time; load `app.js` as an ES module
-- [ ] T011 [P] Create `frontend/styles.css`: mobile-first layout, large touch targets, readable on iPhone and desktop
-- [ ] T012 Implement view switching and the passcode form in `frontend/app.js`: call `POST /api/unlock`, keep the access token and timing values only in JavaScript variables (never localStorage/cookies, FR-016), show the error message on 401, show the start view on success
-- [ ] T013 Run the app locally per `specs/001-voice-conversation-practice/quickstart.md` step 2 and run `pytest backend/tests`; confirm passcode → start view works in Chrome/Edge
+- [X] T005 Implement `backend/app/config.py`: every setting from plan.md "Central configuration" as module-level constants; read `GEMINI_API_KEY` and `APP_PASSCODE` from environment variables and fail with a clear error at startup if either is missing
+- [X] T006 Implement `backend/app/access.py`: `AccessGuard` class with an injectable clock; passcode check using `hmac.compare_digest`; issue random 32-byte URL-safe access tokens valid `ACCESS_TOKEN_TTL_SECONDS`; validate and drop expired tokens (data-model.md `AccessGuard.access_tokens`). No lock-out yet
+- [X] T007 Implement `backend/app/main.py`: FastAPI app, `GET /healthz`, `POST /api/unlock` (200 with `access_token`, `expires_in`, `session_seconds`, `wrap_up_at_seconds`, `hard_stop_seconds`; 401 `wrong_passcode`; 422) per contracts/api.md, a reusable `require_access` dependency reading `Authorization: Bearer`, error body format `{"error", "message"}`, and static serving of `frontend/` at `/`
+- [X] T008 [P] Write `backend/tests/conftest.py` (test env vars, fake clock, TestClient fixture) and `backend/tests/test_access.py`: correct/wrong passcode, token issued, token expires after TTL, unknown token rejected
+- [X] T009 Write `backend/tests/test_api.py`: `/healthz` 200; `/api/unlock` 200 body shape, 401 wrong passcode, 422 missing body
+- [X] T010 [P] Create `frontend/index.html` with four views (passcode, start, session, feedback), only one visible at a time; load `app.js` as an ES module
+- [X] T011 [P] Create `frontend/styles.css`: mobile-first layout, large touch targets, readable on iPhone and desktop
+- [X] T012 Implement view switching and the passcode form in `frontend/app.js`: call `POST /api/unlock`, keep the access token and timing values only in JavaScript variables (never localStorage/cookies, FR-016), show the error message on 401, show the start view on success
+- [X] T013 Run the app locally per `specs/001-voice-conversation-practice/quickstart.md` step 2 and run `pytest backend/tests`; confirm passcode → start view works in Chrome/Edge
 
 **Checkpoint**: the app runs, is protected by the passcode, and shows the start view
 
@@ -65,20 +65,42 @@ passcode). Phase 5 (US3) adds the lock-out and the remaining passcode behaviour.
 
 **Independent Test**: unlock, tap Start, talk 5 minutes; partner greets within 5 s, follows up, says goodbye at the end; End works at any time
 
-- [ ] T014 [P] [US1] Write the partner system instruction in `backend/app/prompts.py`: friendly conversation partner, speaks first, everyday topics, open and follow-up questions, B1 vocabulary, never corrects mistakes, gently re-asks when the user is silent, stays in English if the user speaks Polish, says a short goodbye when asked to wrap up (FR-003 to FR-006)
-- [ ] T015 [US1] Implement `create_live_token()` in `backend/app/gemini.py`: `genai.Client(http_options={"api_version": "v1beta"})`, `client.auth_tokens.create` with `uses=1`, `new_session_expire_time` 1 min, `expire_time` 30 min and `live_connect_constraints` locking `LIVE_MODEL`, `LIVE_VOICE`, AUDIO response modality, input and output audio transcription and the system instruction, per research.md R2; raise a dedicated error when Gemini refuses
-- [ ] T016 [US1] Add `POST /api/live-token` to `backend/app/main.py` using `require_access`; 200 `{token, model, expires_at}`, 401 `unauthorized`, 503 `service_unavailable`, per contracts/api.md
-- [ ] T017 [US1] Extend `backend/tests/test_api.py` for `/api/live-token` with a faked `create_live_token`: 200 body shape, 401 without/with expired token, 503 when Gemini refuses
-- [ ] T018 [P] [US1] Implement the capture `AudioWorkletProcessor` in `frontend/pcm-worklet.js` (forwards microphone frames to the main thread)
-- [ ] T019 [US1] Implement `frontend/audio.js`: start microphone with echo cancellation and noise suppression; downsample to 16 kHz 16-bit little-endian PCM in ~100 ms chunks; keep the user's PCM for the session (data-model.md `ConversationSession.userAudio`); encode a WAV; play 24 kHz PCM replies as a back-to-back queue with a `clear()` for interruptions, per research.md R4
-- [ ] T020 [US1] Implement `frontend/live.js`: import the pinned `@google/genai` ES module from a CDN, connect with the ephemeral token (`apiVersion: "v1beta"`), send audio chunks as `audio/pcm;rate=16000`, send text messages, and emit events for audio, input/output transcription, interrupted, turn complete, close and error; merge transcription fragments into turns and append them to data-model.md `ConversationSession.turns` (each with data-model.md `TranscriptTurn.speaker`, `TranscriptTurn.text`)
-- [ ] T021 [US1] Implement the session flow in `frontend/app.js`: inside the Start tap handler create the AudioContext and start the microphone, request `/api/live-token`, connect, then send a short kick-off message so the partner speaks first; set data-model.md `ConversationSession.startedAt` when the Live connection opens; follow the state transitions in data-model.md `ConversationSession` (idle → connecting → active)
-- [ ] T022 [US1] Implement timing and ending in `frontend/app.js`: show remaining time; at `wrap_up_at_seconds` send the wrap-up message; close after the goodbye turn completes or at `hard_stop_seconds`; End button closes immediately; set data-model.md `ConversationSession.endedAt` and `ConversationSession.endReason`
-- [ ] T023 [US1] Implement error handling in `frontend/app.js`: microphone denied, connection lost, service limit (503) → friendly messages (FR-013); end the session when the page is hidden (phone locked / app switched); every ending, including errors, goes to feedback_loading with the turns spoken so far (data-model.md state transitions)
+- [X] T014 [P] [US1] Write the partner system instruction in `backend/app/prompts.py`: friendly conversation partner, speaks first, everyday topics, open and follow-up questions, B1 vocabulary, never corrects mistakes, gently re-asks when the user is silent, stays in English if the user speaks Polish, says a short goodbye when asked to wrap up (FR-003 to FR-006)
+- [X] T015 [US1] Implement `create_live_token()` in `backend/app/gemini.py`: `genai.Client(http_options={"api_version": "v1beta"})`, `client.auth_tokens.create` with `uses=1`, `new_session_expire_time` 1 min, `expire_time` 30 min and `live_connect_constraints` locking `LIVE_MODEL`, `LIVE_VOICE`, AUDIO response modality, input and output audio transcription and the system instruction, per research.md R2; raise a dedicated error when Gemini refuses
+- [X] T016 [US1] Add `POST /api/live-token` to `backend/app/main.py` using `require_access`; 200 `{token, model, expires_at}`, 401 `unauthorized`, 503 `service_unavailable`, per contracts/api.md
+- [X] T017 [US1] Extend `backend/tests/test_api.py` for `/api/live-token` with a faked `create_live_token`: 200 body shape, 401 without/with expired token, 503 when Gemini refuses
+- [X] T018 [P] [US1] Implement the capture `AudioWorkletProcessor` in `frontend/pcm-worklet.js` (forwards microphone frames to the main thread)
+- [X] T019 [US1] Implement `frontend/audio.js`: start microphone with echo cancellation and noise suppression; downsample to 16 kHz 16-bit little-endian PCM in ~100 ms chunks; keep the user's PCM for the session (data-model.md `ConversationSession.userAudio`); encode a WAV; play 24 kHz PCM replies as a back-to-back queue with a `clear()` for interruptions, per research.md R4
+- [X] T020 [US1] Implement `frontend/live.js`: import the pinned `@google/genai` ES module from a CDN, connect with the ephemeral token (`apiVersion: "v1beta"`), send audio chunks as `audio/pcm;rate=16000`, send text messages, and emit events for audio, input/output transcription, interrupted, turn complete, close and error; merge transcription fragments into turns and append them to data-model.md `ConversationSession.turns` (each with data-model.md `TranscriptTurn.speaker`, `TranscriptTurn.text`)
+- [X] T021 [US1] Implement the session flow in `frontend/app.js`: inside the Start tap handler create the AudioContext and start the microphone, request `/api/live-token`, connect, then send a short kick-off message so the partner speaks first; set data-model.md `ConversationSession.startedAt` when the Live connection opens; follow the state transitions in data-model.md `ConversationSession` (idle → connecting → active)
+- [X] T022 [US1] Implement timing and ending in `frontend/app.js`: show remaining time; at `wrap_up_at_seconds` send the wrap-up message; close after the goodbye turn completes or at `hard_stop_seconds`; End button closes immediately; set data-model.md `ConversationSession.endedAt` and `ConversationSession.endReason`
+- [X] T023 [US1] Implement error handling in `frontend/app.js`: microphone denied, connection lost, service limit (503) → friendly messages (FR-013); end the session when the page is hidden (phone locked / app switched); every ending, including errors, goes to feedback_loading with the turns spoken so far (data-model.md state transitions)
 - [ ] T024 [US1] Validate all User Story 1 Gherkin scenarios in `specs/001-voice-conversation-practice/spec.md` and related edge cases manually on desktop (quickstart.md step 4)
 - [ ] T025 [US1] Deploy to Render and run the first iPhone test per `specs/001-voice-conversation-practice/quickstart.md` steps 5-6: partner audible, no echo, user understood, timer and End work
 
 **Checkpoint**: daily speaking practice works on desktop and iPhone - usable MVP
+
+---
+
+## Phase 3b: User Story 1 change - patient turn-taking (FR-018 to FR-020)
+
+**Goal**: the partner no longer interrupts short thinking pauses; optional button talk mode
+
+**Independent Test**: automatic mode - pause ~1 s mid-sentence, partner stays silent; button
+mode - stay silent 10 s after "Speak", partner waits; "Done" → partner replies
+
+**Note**: added after the first real conversation (spec Clarifications). Task IDs continue
+after T040 so existing IDs stay stable.
+
+- [X] T041 [US1] Add `TALK_MODES` and `AUTO_SILENCE_MS` to `backend/app/config.py` (plan.md "Central configuration")
+- [X] T042 [US1] In `backend/app/gemini.py`, make `create_live_token(api_key, talk_mode)` lock the matching `realtime_input_config` per research.md R12 (auto: low end-of-speech sensitivity + `AUTO_SILENCE_MS`; button: automatic activity detection disabled) and return `talk_mode`
+- [X] T043 [US1] Accept optional body `{"talk_mode": "auto" | "button"}` in `POST /api/live-token` in `backend/app/main.py` (default `auto`, other values → 422), per contracts/api.md
+- [X] T044 [US1] Extend `backend/tests/test_api.py`: default mode is `auto`, `button` is passed through, invalid mode → 422; add a unit test that the auto and button configs from `backend/app/gemini.py` contain the expected settings
+- [X] T045 [P] [US1] Add a talk-mode choice (automatic / button) to the start view and a "Speak"/"Done" toggle button to the session view in `frontend/index.html` and `frontend/styles.css`
+- [X] T046 [US1] In `frontend/live.js` add `startActivity()` / `endActivity()` (`activityStart` / `activityEnd`); in `frontend/app.js` send the chosen `talk_mode`, store data-model.md `ConversationSession.talkMode`, and in button mode send microphone audio only while data-model.md `ConversationSession.userSpeaking` is true; "Speak" also clears partner playback
+- [ ] T047 [US1] Validate the new talk-mode Gherkin scenarios in `specs/001-voice-conversation-practice/spec.md` manually on desktop (SC-008)
+
+**Checkpoint**: both talk modes work; ready for deployment (T025)
 
 ---
 
@@ -131,6 +153,7 @@ passcode). Phase 5 (US3) adds the lock-out and the remaining passcode behaviour.
 - **Setup (Phase 1)**: no dependencies
 - **Foundational (Phase 2)**: depends on Setup - blocks all user stories
 - **US1 (Phase 3)**: depends on Foundational
+- **US1 change (Phase 3b)**: depends on Phase 3; do it before T025 so the iPhone test covers it
 - **US2 (Phase 4)**: depends on Foundational; needs a finished session from US1 to be useful end to end, but its backend tasks (T026-T029) can be built in parallel with US1
 - **US3 (Phase 5)**: depends on Foundational only - independent of US1 and US2
 - **Polish (Phase 6)**: after the desired stories are done

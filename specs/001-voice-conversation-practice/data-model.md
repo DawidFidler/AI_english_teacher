@@ -14,6 +14,8 @@ visit; server-side entities live in process memory.
 | `startedAt` | timestamp | set when the Live connection opens |
 | `endedAt` | timestamp or null | set when the session closes |
 | `endReason` | `"time_limit"` \| `"user_ended"` \| `"error"` | required once ended |
+| `talkMode` | `"auto"` \| `"button"` | chosen on the start screen, default `"auto"` (FR-018) |
+| `userSpeaking` | bool | button mode only: true between "Speak" and "Done" (FR-020) |
 | `turns` | list of TranscriptTurn | ordered by time |
 | `userAudio` | 16 kHz mono PCM chunks | only the user's microphone audio |
 

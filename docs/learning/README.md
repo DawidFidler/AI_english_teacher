@@ -11,6 +11,8 @@ and **GitHub Spec Kit**, written while building it. One file per step.
 | 04 | [Specify](04-specify.md) | Writing the feature spec: user stories, requirements, clarifications |
 | 05 | [Plan](05-plan.md) | Technical plan: constitution gate, research (ADRs), data model, contracts |
 | 06 | [Tasks](06-tasks.md) | Task list: format, phases, MVP, parallel tasks |
+| 07 | [Implement](07-implement.md) | Running implementation, scope, keeping docs in sync |
+| 08 | [Change in progress](08-change-in-progress.md) | Changing an unfinished feature the SDD way |
 
 ## The big picture
 

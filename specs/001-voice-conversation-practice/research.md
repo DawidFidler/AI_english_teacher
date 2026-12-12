@@ -128,3 +128,33 @@ often, so they live in config and must be re-checked at implementation time.
   spec's Gherkin scenarios (quickstart.md).
 - **Rationale**: Principle V - automated tests where logic lives, manual acceptance for
   audio/UX that is hard to automate.
+
+## R11. Update during implementation (2026-12-12): ephemeral token API version
+
+- **Finding**: the docs show `api_version="v1beta"`, but the pinned JS SDK (`@google/genai` 3.9.0)
+  warns that its ephemeral-token support is `v1alpha` only, and connects to the
+  `BidiGenerateContentConstrained` endpoint with `access_token`.
+- **Decision**: `LIVE_API_VERSION = "v1alpha"` in `backend/app/config.py`, used both for creating
+  the token and (via the `/api/live-token` response) for the browser connection. If the first
+  real test fails, switch this one value to `v1beta`.
+- **Lesson**: when docs and code disagree, the code of the pinned library is the better source -
+  and the value belongs in config so it is a one-line change.
+
+## R12. Turn-taking: patient automatic mode and button mode (2026-12-12, after first real test)
+
+- **Problem**: with default voice activity detection (VAD) the partner replied during short
+  thinking pauses (spec FR-019, FR-020).
+- **Decision**: two talk modes, chosen per session; the backend creates the ephemeral token
+  with the matching `realtime_input_config` (it is locked in the token):
+  - `auto`: `automatic_activity_detection` with `end_of_speech_sensitivity = END_SENSITIVITY_LOW`
+    and `silence_duration_ms = 2000` (config `AUTO_SILENCE_MS`).
+  - `button`: `automatic_activity_detection.disabled = true`; the browser sends
+    `activityStart` on "Speak" and `activityEnd` on "Done", and sends microphone audio only
+    between them. Default `activity_handling` (start of activity interrupts the partner) gives
+    the "tap Speak to interrupt" behaviour.
+- **Rationale**: both are built into the Live API (checked in `google-genai` 3.9.0 types and the
+  pinned JS SDK) - no extra service or dependency. Tap-to-toggle (not press-and-hold) is easier
+  on a phone.
+- **Alternatives considered**: only a longer silence (simplest, but a very slow speaker may still
+  be cut off); prompt-only instruction "wait longer" (the model cannot control VAD).
+

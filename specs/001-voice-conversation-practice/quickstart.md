@@ -22,17 +22,23 @@ APP_PASSCODE=<your passcode>
 ## 2. Install and run locally
 
 ```powershell
-uv venv
+uv venv --python (Get-Command python).Source
 uv pip install -r backend/requirements-dev.txt
-uv run --env-file .env uvicorn app.main:app --app-dir backend --reload
+uv run --env-file .env python -m uvicorn app.main:create_app --factory --app-dir backend --reload
 ```
+
+Use `python -m uvicorn` / `python -m pytest` (not the `uvicorn.exe` / `pytest.exe` launchers):
+Windows Smart App Control blocks those unsigned launchers, the signed Python works.
+
+On this machine add `--system-certs` to the two `uv` commands if you see a certificate error
+(see docs/learning/01-setup.md).
 
 Open `http://localhost:8000` in Chrome/Edge (localhost is allowed to use the microphone).
 
 ## 3. Automated tests
 
 ```powershell
-uv run pytest backend/tests
+uv run python -m pytest
 ```
 
 Expected: all tests pass (passcode, lock-out, access tokens, API status codes, feedback parsing).
@@ -61,6 +67,6 @@ Microphone access needs HTTPS, so test the deployed version:
 
 - New Web Service from the GitHub repo.
 - Build: `pip install -r backend/requirements.txt`
-- Start: `uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port $PORT`
+- Start: `uvicorn app.main:create_app --factory --app-dir backend --host 0.0.0.0 --port $PORT`
 - Environment: `GEMINI_API_KEY`, `APP_PASSCODE`, `PYTHON_VERSION=3.13`
 - The first request after inactivity may take up to about a minute (free tier sleeps).
