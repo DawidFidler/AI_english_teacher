@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>AI English Teacher</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="theme.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
   <main class="app">
@@ -14,6 +15,10 @@
     <!-- View 1: passcode (User Story 3) -->
     <section id="view-passcode" class="view">
       <form id="passcode-form" class="card" autocomplete="off">
+        <div class="avatar-block">
+          <div id="passcode-avatar" class="avatar-slot"></div>
+          <p class="speech-bubble">Hi, I'm Fidgy! Enter the passcode and let's talk in English.</p>
+        </div>
         <label for="passcode-input">Passcode</label>
         <input id="passcode-input" type="password" inputmode="text" autocomplete="off" required>
         <button type="submit" class="button primary">Unlock</button>
@@ -24,7 +29,11 @@
     <!-- View 2: start (User Story 1) -->
     <section id="view-start" class="view" hidden>
       <div class="card center">
-        <p class="lead">Ready for 5 minutes of English conversation?</p>
+        <div class="avatar-block">
+          <div id="start-avatar" class="avatar-slot"></div>
+          <p class="partner-name">Fidgy</p>
+        </div>
+        <p class="speech-bubble">Ready for 5 minutes of English conversation?</p>
         <fieldset class="talk-mode">
           <legend>How do you want to talk?</legend>
           <label><input type="radio" name="talk-mode" value="auto" checked> Automatic - the partner replies after a pause</label>
@@ -38,8 +47,16 @@
     <!-- View 3: session (User Story 1) -->
     <section id="view-session" class="view" hidden>
       <div class="card center">
+        <div class="avatar-block">
+          <div id="session-avatar" class="avatar-slot"></div>
+          <p class="partner-name">Fidgy</p>
+        </div>
         <p id="session-status" class="status">Connecting…</p>
-        <p id="session-timer" class="timer" aria-live="off">5:00</p>
+        <!-- Time left as a calm bar, no numbers (FR-009, FR-010) -->
+        <div id="time-bar" class="time-bar" role="progressbar" aria-label="Time left"
+             aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+          <div id="time-bar-fill" class="time-bar-fill"></div>
+        </div>
         <p id="session-hint" class="hint">Just speak - your partner is listening.</p>
         <button id="speak-button" type="button" class="button speak big" hidden>Speak</button>
         <button id="end-button" type="button" class="button danger">End</button>
@@ -59,6 +76,29 @@
     </section>
   </main>
 
-  <script type="module" src="app.js"></script>
+  <!-- Fidgy, the partner avatar (feature 002). His look = the frames in img/fidgy/ (FR-005, research R5).
+       Overlay boxes (--x/--y/--w/--h) are where the eyes and mouth crops sit on the 640 px base frame.
+       Contract with styles.css and avatar.js: specs/002-partner-look-and-feel/contracts/ui.md -->
+  <template id="fidgy-template">
+    <div class="fidgy" role="img" aria-label="Fidgy, your conversation partner">
+      <div class="fidgy-stack">
+        <img class="fidgy-frame fidgy-base" src="img/fidgy/base.jpg" alt="" width="640" height="640">
+        <img class="fidgy-frame fidgy-wave" data-show="1" src="img/fidgy/wave-1.jpg" alt="">
+        <img class="fidgy-frame fidgy-wave" data-show="2" src="img/fidgy/wave-2.jpg" alt="">
+        <div class="fidgy-eyes" style="--x: 36.5625%; --y: 26.5625%; --w: 26.5625%; --h: 28.75%">
+          <img data-show="blink" src="img/fidgy/blink.jpg" alt="">
+          <img data-show="thinking" src="img/fidgy/thinking.jpg" alt="">
+          <img data-show="listening" src="img/fidgy/listening.jpg" alt="">
+        </div>
+        <div class="fidgy-mouth" style="--x: 36.875%; --y: 43.4375%; --w: 25.9375%; --h: 23.4375%">
+          <img data-show="half" src="img/fidgy/mouth-half.jpg" alt="">
+          <img data-show="open" src="img/fidgy/mouth-open.jpg" alt="">
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <!-- ?v=2: one-time escape from copies cached before the server sent Cache-Control: no-cache -->
+  <script type="module" src="app.js?v=2"></script>
 </body>
 </html>

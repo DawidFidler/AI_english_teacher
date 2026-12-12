@@ -35,8 +35,9 @@ Legend: **[001]** = change inside feature 001 (still open) · **[new]** = future
 
 ## Out of scope in feature 001 (from the spec) - candidates for later features
 
-- [ ] [new] Animated avatar - based on the owner's photo; partner named after the owner's nickname
-  "Fidziu" (name ideas: Fidgy, Fidz, Fidzi AI). The name must sound right in English speech.
-  *(2026-12-12)*
+- [x] [new] Animated avatar named Fidgy - done in feature 002 (generated 3D-film frames, male
+  voice, time bar, violet theme). *(2026-12-12)*
+- [ ] [new] Fidgy's look based on the owner's photo - regenerate the frame set from a photo with
+  the same prompts (research R5 of feature 002); no code change needed. *(2026-12-12)*
 - [ ] [new] Session history between days
 - [ ] [new] Choosing topics or English level

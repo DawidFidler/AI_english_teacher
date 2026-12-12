@@ -24,3 +24,6 @@ Thumbs.db
 
 # Spec Kit extension catalog cache (downloaded, not project content)
 .specify/extensions/.cache/
+
+# Original avatar frames from the image generator (optimised copies live in frontend/img/fidgy/)
+fidgy-originals/

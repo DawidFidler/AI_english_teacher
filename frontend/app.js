@@ -1,13 +1,15 @@
 // Main app logic: views, passcode, conversation session, API calls.
 // The access token lives only in this module's memory (FR-016): reopening the page asks again.
 
-import { AudioEngine, MicrophoneDeniedError } from "./audio.js";
-import { connectLive, Transcript } from "./live.js";
+import { AudioEngine, MicrophoneDeniedError } from "./audio.js?v=2";
+import { connectLive, Transcript } from "./live.js?v=2";
+import { mountAvatar } from "./avatar.js?v=2";
 
 const state = {
   accessToken: null,
   timing: null, // { session_seconds, wrap_up_at_seconds, hard_stop_seconds }
   session: null, // the current ConversationSession, see newSession()
+  startAvatar: null, // Fidgy greeting on the start screen (feature 002, FR-016)
 };
 
 const views = ["passcode", "start", "session", "feedback"];
@@ -108,6 +110,7 @@ function newSession() {
     userSpeaking: false, // ConversationSession.userSpeaking - button mode only (FR-020)
     wrapUpSent: false,
     waitingForGoodbye: false,
+    avatar: null, // Fidgy in the session view (feature 002, User Story 1)
   };
 }
 
@@ -121,6 +124,10 @@ async function onStartTap() {
   state.session = session;
   session.status = "connecting";
   session.talkMode = document.querySelector('input[name="talk-mode"]:checked')?.value ?? "auto";
+  // While connecting Fidgy waits calmly instead of waving (spec edge case "connecting").
+  state.startAvatar?.setState("waiting");
+  session.avatar = mountAvatar($("session-avatar"));
+  session.avatar.setState("waiting");
 
   try {
     // Audio first, still inside the tap (FR-002).
@@ -134,6 +141,8 @@ async function onStartTap() {
     const tokenResult = await postJson("/api/live-token", { talk_mode: session.talkMode }, { auth: true });
     if (tokenResult.status === 401) {
       await session.audio.stop();
+      session.avatar.destroy();
+      state.startAvatar?.setState("idle");
       backToPasscode(MESSAGES.sessionExpired);
       return;
     }
@@ -153,6 +162,8 @@ async function onStartTap() {
     );
   } catch (error) {
     await session.audio.stop();
+    session.avatar.destroy();
+    state.startAvatar?.setState("idle");
     session.status = "idle";
     const message = error instanceof MicrophoneDeniedError ? MESSAGES.micDenied : error.message || MESSAGES.generic;
     showMessage(errorBox, message);
@@ -163,9 +174,13 @@ async function onStartTap() {
 
   session.status = "active";
   session.startedAt = Date.now();
+  state.startAvatar?.setState("idle");
+  session.avatar.attachAudio(session.audio);
+  session.avatar.setState("idle");
   showView("session");
   $("session-status").textContent = "Conversation in progress";
   setupTalkModeControls(session);
+  renderTimeBar(1, false);
   updateTimer(session);
   session.timer = setInterval(() => updateTimer(session), 250);
 
@@ -180,6 +195,7 @@ function liveHandlers(session) {
     },
     onUserText: (text) => {
       session.transcript.add("user", text);
+      session.avatar?.userTurnEnded(); // the user's turn ended: Fidgy thinks (FR-014)
       session.onUserTextArrived?.();
     },
     onPartnerText: (text) => session.transcript.add("partner", text),
@@ -227,9 +243,12 @@ function onSpeakTap() {
     session.audio.clearPlayback(); // tapping "Speak" stops the partner (FR-020)
     session.live.startActivity();
     session.userSpeaking = true;
+    session.avatar?.setState("listening");
   } else {
     session.userSpeaking = false;
     session.live.endActivity(); // now the partner may reply
+    session.avatar?.setState("idle");
+    session.avatar?.userTurnEnded();
   }
   renderSpeakButton(session);
 }
@@ -238,7 +257,7 @@ function updateTimer(session) {
   if (session.status !== "active" && session.status !== "wrapping_up") return;
   const elapsed = (Date.now() - session.startedAt) / 1000;
   const remaining = Math.max(0, state.timing.session_seconds - elapsed);
-  $("session-timer").textContent = formatTime(remaining);
+  renderTimeBar(remaining / state.timing.session_seconds, elapsed >= state.timing.wrap_up_at_seconds);
 
   // At 4:40 ask the partner to say goodbye (FR-007, research R5).
   if (!session.wrapUpSent && elapsed >= state.timing.wrap_up_at_seconds) {
@@ -255,9 +274,13 @@ function updateTimer(session) {
   }
 }
 
-function formatTime(seconds) {
-  const whole = Math.ceil(seconds);
-  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
+// The time bar (feature 002, data-model.md TimeIndicator): full at the start, empty at the end,
+// a different look from the wrap-up moment. No numbers are shown (FR-009, FR-010).
+function renderTimeBar(remainingShare, wrappingUp) {
+  const share = Math.min(1, Math.max(0, remainingShare)); // TimeIndicator.remainingShare
+  $("time-bar-fill").style.transform = `scaleX(${share})`;
+  $("time-bar").setAttribute("aria-valuenow", String(Math.round(share * 100)));
+  $("time-bar").classList.toggle("wrapping-up", wrappingUp); // TimeIndicator.wrappingUp
 }
 
 async function endSession(session, reason, message) {
@@ -266,6 +289,7 @@ async function endSession(session, reason, message) {
   session.endedAt = Date.now();
   session.endReason = reason;
   clearInterval(session.timer);
+  session.avatar?.destroy(); // any end: End, time limit, connection error, page hidden
   session.audio.clearPlayback();
   if (reason !== "error") await flushUserSpeech(session);
   session.status = "ended";
@@ -449,7 +473,7 @@ function renderTranscript(turns) {
     item.className = turn.speaker;
     const speaker = document.createElement("span");
     speaker.className = "speaker";
-    speaker.textContent = turn.speaker === "user" ? "You" : "Partner";
+    speaker.textContent = turn.speaker === "user" ? "You" : "Fidgy"; // FR-015
     item.append(speaker, document.createTextNode(turn.text));
     list.append(item);
   }
@@ -475,6 +499,9 @@ function init() {
       endSession(session, "error", MESSAGES.pageHidden);
     }
   });
+  // Fidgy greets the user on the start screen (FR-016): blinks, sways and waves; no sound before Start.
+  state.startAvatar = mountAvatar($("start-avatar"), { greeting: true });
+  mountAvatar($("passcode-avatar"), { greeting: true }); // FR-020
   showView("passcode");
 }
 

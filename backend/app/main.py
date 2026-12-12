@@ -27,6 +27,16 @@ logger = logging.getLogger("uvicorn.error")  # shows up in the server log (and o
 FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend"
 
 
+class FrontendFiles(StaticFiles):
+    """Static frontend that browsers re-check on every load (ETag), so a new version is never
+    replaced by a stale cached copy (feature 002: an old cached audio.js kept Fidgy's mouth still)."""
+
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
 class ApiError(HTTPException):
     """HTTP error with the contract's body format: {"error": ..., "message": ...}."""
 
@@ -171,7 +181,7 @@ def create_app(
 
     # Static frontend last, so it does not shadow the API routes.
     if FRONTEND_DIR.is_dir():
-        app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
+        app.mount("/", FrontendFiles(directory=FRONTEND_DIR, html=True), name="frontend")
 
     return app
 

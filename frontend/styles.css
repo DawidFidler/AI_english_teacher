@@ -1,23 +1,17 @@
-/* Mobile-first styles: designed for an iPhone screen, scales up for desktop. */
+/* Mobile-first styles: designed for an iPhone screen, scales up for desktop.
+   Colours come ONLY from theme.css (FR-019) - no colour values in this file. */
 
-:root {
-  --bg: #f4f6fb;
-  --card: #ffffff;
-  --text: #1f2430;
-  --muted: #6b7280;
-  --primary: #2563eb;
-  --danger: #dc2626;
-  --error-bg: #fee2e2;
-  --radius: 16px;
-}
+:root { --radius: 20px; }
 
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
+  min-height: 100dvh;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background: var(--bg);
-  color: var(--text);
+  /* Playful violet background on every screen (FR-017) */
+  background: linear-gradient(180deg, var(--color-bg) 0%, var(--color-bg-end) 100%) fixed;
+  color: var(--color-text);
   line-height: 1.45;
   -webkit-text-size-adjust: 100%;
 }
@@ -28,15 +22,16 @@ body {
   padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
 }
 
-.title { font-size: 1.5rem; text-align: center; margin: 8px 0 16px; }
+/* Title: large bold text (needs 3:1); primary is 6.0:1 at the top of the page, 4.45:1 at the very bottom. */
+.title { font-size: 1.5rem; text-align: center; margin: 8px 0 16px; color: var(--color-primary); letter-spacing: 0.2px; }
 
 .view[hidden], [hidden] { display: none !important; }
 
 .card {
-  background: var(--card);
+  background: var(--color-surface);
   border-radius: var(--radius);
   padding: 20px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--color-primary) 18%, transparent);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -49,58 +44,164 @@ label { font-weight: 600; }
 input {
   font-size: 1.1rem; /* 16px+ stops iOS Safari from zooming in */
   padding: 12px;
-  border: 1px solid #d1d5db;
-  border-radius: 10px;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 2px solid var(--color-bg-end);
+  border-radius: 12px;
 }
+input:focus-visible { outline: none; border-color: var(--color-primary); }
 
 .button {
   font-size: 1.1rem;
-  font-weight: 600;
+  font-weight: 700;
   min-height: 48px; /* large touch target */
   padding: 12px 20px;
   border: none;
-  border-radius: 12px;
-  color: #fff;
+  border-radius: 14px;
+  color: var(--color-surface);
   cursor: pointer;
+  transition: transform 120ms ease;
 }
+.button:active { transform: scale(0.97); }
 .button:disabled { opacity: 0.5; cursor: default; }
-.primary { background: var(--primary); }
-.danger { background: var(--danger); }
+.primary { background: var(--color-primary); }
+.danger { background: var(--color-danger); }
 .big { font-size: 1.4rem; min-width: 180px; min-height: 64px; }
-.speak { background: #16a34a; min-width: 220px; min-height: 96px; }
-.speak.active { background: #ea580c; }
+.speak { background: var(--color-accent-strong); min-width: 220px; min-height: 96px; border-radius: 48px; }
+.speak.active { background: var(--color-primary); }
 
-.talk-mode { border: 1px solid #e5e7eb; border-radius: 12px; padding: 10px 14px; text-align: left; width: 100%; }
+.talk-mode { border: 2px solid var(--color-bg); border-radius: 14px; padding: 10px 14px; text-align: left; width: 100%; }
 .talk-mode legend { font-weight: 600; padding: 0 4px; }
 .talk-mode label { display: flex; gap: 10px; align-items: center; font-weight: 400; padding: 8px 0; }
-.talk-mode input { width: 22px; height: 22px; }
+.talk-mode input { width: 22px; height: 22px; accent-color: var(--color-primary); }
 
 .lead { font-size: 1.15rem; margin: 0; }
 .status { font-weight: 600; margin: 0; }
-.timer { font-size: 3rem; font-variant-numeric: tabular-nums; margin: 0; }
-.hint { color: var(--muted); margin: 0; }
+.hint { color: var(--color-text-muted); margin: 0; }
 
-.message { margin: 0; padding: 10px 12px; border-radius: 10px; }
-.error { background: var(--error-bg); color: #991b1b; }
+/* Time bar (feature 002 US3): shrinks from full to empty, changes look at wrap-up (FR-009, FR-010). */
+.time-bar { width: 100%; height: 14px; background: var(--color-bg); border-radius: 999px; overflow: hidden; }
+.time-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+  border-radius: 999px;
+  transform-origin: left center;
+  transition: transform 250ms linear;
+}
+.time-bar.wrapping-up .time-bar-fill {
+  background: var(--color-accent-strong);
+  animation: time-bar-pulse 1.6s ease-in-out infinite;
+}
+@keyframes time-bar-pulse { 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) {
+  .time-bar.wrapping-up .time-bar-fill { animation: none; }
+}
 
-h2 { font-size: 1.1rem; margin: 12px 0 0; }
+.message { margin: 0; padding: 10px 12px; border-radius: 12px; }
+.error { background: var(--color-danger-soft); color: var(--color-danger); }
+
+h2 { font-size: 1.1rem; margin: 12px 0 0; color: var(--color-primary); }
 
 .transcript { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
-.transcript li { padding: 8px 12px; border-radius: 12px; max-width: 90%; }
-.transcript .user { background: #dbeafe; align-self: flex-end; }
-.transcript .partner { background: #f3f4f6; align-self: flex-start; }
-.speaker { display: block; font-size: 0.75rem; color: var(--muted); font-weight: 600; }
+.transcript li { padding: 8px 12px; border-radius: 14px; max-width: 90%; }
+.transcript .user { background: var(--color-bg-end); align-self: flex-end; }
+.transcript .partner { background: var(--color-bg); align-self: flex-start; }
+.speaker { display: block; font-size: 0.75rem; color: var(--color-text-muted); font-weight: 700; }
+.transcript .user .speaker { color: var(--color-text); } /* muted is only 4.45:1 on bg-end (FR-018) */
 
-/* Feedback view (User Story 2) */
+/* Feedback view (feature 001 User Story 2): mistakes red, corrections green (feature 002 US4). */
 .feedback-section { margin: 0 0 16px; }
 .feedback-section h2 { font-size: 1.1rem; margin: 8px 0; }
-.feedback-card { border: 1px solid #e5e7eb; border-radius: 12px; padding: 10px 12px; margin: 0 0 8px; }
+.feedback-card { border: 2px solid var(--color-bg); border-radius: 14px; padding: 10px 12px; margin: 0 0 8px; }
 .feedback-card p { margin: 0 0 4px; }
-.label { color: var(--muted); font-size: 0.9rem; }
-.original { color: #991b1b; }
-.corrected { color: #166534; font-weight: 600; }
+.label { color: var(--color-text-muted); font-size: 0.9rem; }
+.original { color: var(--color-danger); }
+.corrected { color: var(--color-success); font-weight: 600; }
 .phrase { font-weight: 600; }
 .bilingual .en { margin: 0; }
-.bilingual .pl { margin: 2px 0 0; color: var(--muted); font-size: 0.92rem; font-style: italic; }
+.bilingual .pl { margin: 2px 0 0; color: var(--color-text-muted); font-size: 0.92rem; font-style: italic; }
 .tips { padding-left: 20px; margin: 0; }
 .tips li { margin: 0 0 8px; }
+
+/* Fidgy avatar (feature 002): a stack of pixel-aligned frames, see contracts/ui.md and research R5. */
+.avatar-block { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.avatar-slot { width: min(220px, 60vw); }
+.partner-name { margin: 0; font-weight: 700; font-size: 1.1rem; color: var(--color-text-muted); }
+
+/* Fidgy's line on the greeting screens (FR-020); the tail points up at him. */
+.speech-bubble {
+  position: relative; margin: 10px 0 4px; padding: 10px 16px; max-width: 320px;
+  background: var(--color-bg); color: var(--color-text); border-radius: 16px;
+  font-size: 1.05rem; font-weight: 600; text-align: center;
+}
+.speech-bubble::before {
+  content: ""; position: absolute; top: -9px; left: 50%; transform: translateX(-50%);
+  border: 10px solid transparent; border-top: 0; border-bottom-color: var(--color-bg);
+}
+
+.fidgy {
+  /* State poses (research R5): only transform, so the animation is cheap (research R6). */
+  transform-origin: 50% 100%;
+  transition: transform 450ms ease;
+}
+.fidgy[data-state="waiting"] { transform: scale(0.97); }
+.fidgy[data-state="listening"] { transform: translateY(2%) scale(1.03) rotate(-1.5deg); }
+.fidgy[data-state="thinking"] { transform: rotate(2.5deg) translateX(1%); }
+.fidgy[data-state="speaking"] { transform: scale(1.01); }
+
+.fidgy-stack {
+  position: relative; border-radius: 24px; overflow: hidden;
+  transform-origin: 50% 100%;
+  animation: fidgy-idle 6s ease-in-out infinite; /* sway + breathe while alive (FR-002) */
+}
+.fidgy[data-state="waiting"] .fidgy-stack { animation-duration: 9s; }
+
+@keyframes fidgy-idle {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-0.8deg) scale(1.008); }
+  50% { transform: rotate(0deg) scale(1); }
+  75% { transform: rotate(0.8deg) scale(1.008); }
+}
+
+/* Reduced motion (FR-013): no sway, breathe, poses or wave - blink and mouth stay (avatar.js). */
+@media (prefers-reduced-motion: reduce) {
+  .fidgy, .fidgy-stack { animation: none !important; transition: none !important; transform: none !important; }
+}
+.fidgy-frame { display: block; width: 100%; height: auto; }
+.fidgy-wave { position: absolute; inset: 0; opacity: 0; }
+.fidgy-eyes, .fidgy-mouth {
+  position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h);
+}
+.fidgy-eyes img, .fidgy-mouth img {
+  position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0;
+}
+
+/* Which layer is visible is decided by data-* attributes on .fidgy (set by avatar.js). */
+.fidgy[data-wave="1"] .fidgy-wave[data-show="1"],
+.fidgy[data-wave="2"] .fidgy-wave[data-show="2"],
+.fidgy[data-eyes="blink"] .fidgy-eyes [data-show="blink"],
+.fidgy[data-eyes="thinking"] .fidgy-eyes [data-show="thinking"],
+.fidgy[data-eyes="listening"] .fidgy-eyes [data-show="listening"],
+.fidgy[data-mouth="half"] .fidgy-mouth [data-show="half"],
+.fidgy[data-mouth="open"] .fidgy-mouth [data-show="open"] { opacity: 1; }
+/* Wave frames are full pictures: hide the face overlays while one is shown. */
+.fidgy:not([data-wave="0"]) .fidgy-eyes,
+.fidgy:not([data-wave="0"]) .fidgy-mouth { visibility: hidden; }
+
+/* Phone held sideways (spec edge case, T025): Fidgy on the left, controls on the right,
+   so the time bar and End stay visible without scrolling. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .title { display: none; }
+  .app { max-width: 760px; padding-top: max(10px, env(safe-area-inset-top)); }
+  .card:has(> .avatar-block) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 24px;
+    align-items: center;
+  }
+  /* 5 rows = the most controls a greeting or session card shows at once */
+  .card:has(> .avatar-block) > .avatar-block { grid-column: 1; grid-row: 1 / span 5; align-self: center; }
+  .card:has(> .avatar-block) > :not(.avatar-block) { grid-column: 2; }
+  .avatar-slot { width: min(170px, 42vh); }
+  .speak { min-height: 72px; }
+}

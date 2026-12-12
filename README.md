@@ -2,8 +2,8 @@
 
 A personal web app for daily English speaking practice, used mainly on an iPhone.
 
-An AI conversation partner starts and leads a 5-minute spoken English conversation (level B1)
-about everyday topics. After the conversation you see your mistakes with corrections,
+An AI conversation partner, Fidgy - an animated character with a male voice - starts and leads a
+5-minute spoken English conversation (level B1) about everyday topics. After the conversation you see your mistakes with corrections,
 pronunciation notes and tips, in simple English with a Polish translation, plus the transcript.
 
 Single user, non-commercial, runs on free tiers (Gemini API + Render).
@@ -12,7 +12,8 @@ Single user, non-commercial, runs on free tiers (Gemini API + Render).
 
 - `backend/` - Python (FastAPI). Checks the passcode, keeps the Gemini API key secret, gives the
   browser a short-lived one-use token for Gemini Live, and analyses the conversation for feedback.
-- `frontend/` - plain HTML/CSS/JavaScript. Microphone, voice conversation, feedback screen.
+- `frontend/` - plain HTML/CSS/JavaScript. Microphone, voice conversation, Fidgy's avatar
+  (`avatar.js`, frames in `img/fidgy/`), colours in `theme.css`, feedback screen.
 - `specs/` - the specifications, plans and tasks (built with
   [GitHub Spec Kit](https://github.com/github/spec-kit), spec-driven development).
 
