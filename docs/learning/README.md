@@ -8,6 +8,8 @@ and **GitHub Spec Kit**, written while building it. One file per step.
 | 01 | [Setup](01-setup.md) | Tools installed, problems hit on Windows, how to run `specify` |
 | 02 | [Constitution](02-constitution.md) | What a constitution is and what ours says |
 | 03 | [Skills](03-skills.md) | What `.claude/skills/` is and how `/speckit-*` commands work |
+| 04 | [Specify](04-specify.md) | Writing the feature spec: user stories, requirements, clarifications |
+| 05 | [Plan](05-plan.md) | Technical plan: constitution gate, research (ADRs), data model, contracts |
 
 ## The big picture
 
