@@ -20,7 +20,7 @@ Legend: **[001]** = change inside feature 001 (still open) · **[new]** = future
   talking. Options: (a) the partner waits longer in silence (tune voice activity detection),
   (b) push-to-talk / "I'm done" button, (c) both, with a setting. Important for weaker
   speakers. *(2026-12-12)*
-- [ ] **[001 / US2] Transcript punctuation is guessed.** Speech has no punctuation; Gemini's
+- [x] ~~**[001 / US2] Transcript punctuation is guessed.**~~ → spec FR-021. Speech has no punctuation; Gemini's
   transcription adds full stops at thinking pauses ("I needed to commute to my office. By train,
   so..."). Feedback must not report these as the user's mistakes (no punctuation/capitalisation
   or sentence-fragment errors); judge words and grammar only. Add to the spec before US2.
@@ -35,6 +35,8 @@ Legend: **[001]** = change inside feature 001 (still open) · **[new]** = future
 
 ## Out of scope in feature 001 (from the spec) - candidates for later features
 
-- [ ] [new] Animated avatar
+- [ ] [new] Animated avatar - based on the owner's photo; partner named after the owner's nickname
+  "Fidziu" (name ideas: Fidgy, Fidz, Fidzi AI). The name must sound right in English speech.
+  *(2026-12-12)*
 - [ ] [new] Session history between days
 - [ ] [new] Choosing topics or English level

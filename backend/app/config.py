@@ -23,7 +23,7 @@ LIVE_VOICE = ""  # empty = the model's default voice
 LIVE_API_VERSION = "v1alpha"
 LIVE_TOKEN_SESSION_START_SECONDS = 60  # time to open the Live session with a new token
 LIVE_TOKEN_EXPIRE_SECONDS = 1800  # how long the opened session may run
-FEEDBACK_MODEL = "gemini-2.5-flash-lite"
+FEEDBACK_MODEL = "gemini-3.5-flash-lite"
 
 # --- Turn-taking (FR-018 to FR-020, research R12) ---
 TALK_MODES = ("auto", "button")  # first one is the default

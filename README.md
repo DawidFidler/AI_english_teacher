@@ -1,1 +1,46 @@
-# AI_english_teacher
+# AI English Teacher
+
+A personal web app for daily English speaking practice, used mainly on an iPhone.
+
+An AI conversation partner starts and leads a 5-minute spoken English conversation (level B1)
+about everyday topics. After the conversation you see your mistakes with corrections,
+pronunciation notes and tips, in simple English with a Polish translation, plus the transcript.
+
+Single user, non-commercial, runs on free tiers (Gemini API + Render).
+
+## How it works
+
+- `backend/` - Python (FastAPI). Checks the passcode, keeps the Gemini API key secret, gives the
+  browser a short-lived one-use token for Gemini Live, and analyses the conversation for feedback.
+- `frontend/` - plain HTML/CSS/JavaScript. Microphone, voice conversation, feedback screen.
+- `specs/` - the specifications, plans and tasks (built with
+  [GitHub Spec Kit](https://github.com/github/spec-kit), spec-driven development).
+
+## Run locally
+
+See [quickstart.md](specs/001-voice-conversation-practice/quickstart.md). In short:
+
+1. Copy `.env.example` to `.env` and fill in the two values below.
+2. `uv run --env-file .env python -m uvicorn app.main:create_app --factory --app-dir backend --reload`
+3. Open http://localhost:8000
+4. Tests: `uv run python -m pytest`
+
+## Environment variables
+
+| Name | Meaning |
+|------|---------|
+| `GEMINI_API_KEY` | API key from Google AI Studio |
+| `APP_PASSCODE` | the passcode you type to open the app |
+
+Never commit them: `.env` is gitignored. On Render they are set in the service's Environment
+settings.
+
+## Deployment
+
+Render free web service, auto-deployed on every push to `main`. Settings are in
+[quickstart.md](specs/001-voice-conversation-practice/quickstart.md) (section 6).
+
+## Learning notes
+
+How this project was built step by step with Spec Kit: [docs/learning](docs/learning/README.md).
+Ideas for later: [docs/backlog.md](docs/backlog.md).

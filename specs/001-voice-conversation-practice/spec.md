@@ -159,6 +159,12 @@ Scenario: Transcript is shown
   Then it contains the full transcript
   And each turn is labelled as the user or the partner
 
+Scenario: Punctuation guessed by the transcript is not a mistake
+  Given the user paused to think in the middle of a sentence
+  And the transcript shows a full stop at that pause
+  When the feedback screen is shown
+  Then that full stop is not listed as a mistake
+
 Scenario: No mistakes were made
   Given the user made no mistakes
   When the feedback screen is shown
@@ -276,6 +282,9 @@ Scenario: Repeated wrong attempts are temporarily blocked
 - **FR-020**: In button talk mode the user taps "Speak" before talking and "Done" after
   talking; the partner MUST reply only after "Done", however long the user's pauses are.
   Tapping "Speak" while the partner is talking MUST stop the partner.
+- **FR-021**: Feedback MUST judge only the words and grammar the user said. Punctuation,
+  capital letters and sentence breaks in the transcript are added automatically and MUST NOT be
+  reported as the user's mistakes.
 
 ### Key Entities
 
@@ -337,3 +346,6 @@ Scenario: Repeated wrong attempts are temporarily blocked
   short thinking pauses, which is unpleasant for weaker speakers. → A: Patient automatic mode
   (reply after about 2 s of silence) plus an optional button talk mode ("Speak" / "Done"),
   chosen on the start screen (FR-018 to FR-020, SC-008).
+- Observation from a real conversation (owner): the transcript adds full stops at thinking pauses
+  ("I needed to commute to my office. By train, ..."). → A: Keep the transcript as it is; the
+  feedback ignores punctuation and capital letters (FR-021).

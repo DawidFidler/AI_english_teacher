@@ -75,7 +75,7 @@ often, so they live in config and must be re-checked at implementation time.
 
 - **Decision**: after the session the browser sends the transcript plus the **user's own recorded
   audio** (16 kHz mono WAV, ~10 MB for 5 minutes, base64 in JSON) to the backend. The backend
-  calls a Flash model (default `gemini-2.5-flash-lite`, free tier, accepts audio input) with a
+  calls a Flash model (default `gemini-3.5-flash-lite`, free tier, accepts audio input) with a
   JSON response schema and returns a Feedback Report.
 - **Rationale**: a text-only model would see only the transcript and could not comment on
   pronunciation. Sending the audio lets the model hear the user. Structured JSON output makes the
@@ -158,3 +158,11 @@ often, so they live in config and must be re-checked at implementation time.
 - **Alternatives considered**: only a longer silence (simplest, but a very slow speaker may still
   be cut off); prompt-only instruction "wait longer" (the model cannot control VAD).
 
+## R13. Feedback model replaced (2026-12-12, found in the first real feedback test)
+
+- **Finding**: `gemini-2.5-flash-lite` returns `404 NOT_FOUND` - "no longer available to new
+  users"; Google suggests `gemini-3.5-flash-lite`.
+- **Decision**: `FEEDBACK_MODEL = "gemini-3.5-flash-lite"` (free tier). Checked with a real call:
+  correct JSON report in about 3 seconds. R6 and the plan updated to the new name.
+- **Lesson**: model IDs change often - keep them in config (done) and log the real cause of a
+  503 on the server (added), so the friendly user message does not hide it.

@@ -60,6 +60,10 @@ export async function connectLive({ token, model, apiVersion, talkMode }, handle
     endActivity() {
       session.sendRealtimeInput({ activityEnd: {} });
     },
+    // Automatic mode: tell Gemini no more audio is coming, so it finishes the user's turn.
+    endAudioStream() {
+      session.sendRealtimeInput({ audioStreamEnd: true });
+    },
     sendText(text) {
       session.sendClientContent({ turns: [{ role: "user", parts: [{ text }] }], turnComplete: true });
     },

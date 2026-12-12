@@ -90,3 +90,17 @@ h2 { font-size: 1.1rem; margin: 12px 0 0; }
 .transcript .user { background: #dbeafe; align-self: flex-end; }
 .transcript .partner { background: #f3f4f6; align-self: flex-start; }
 .speaker { display: block; font-size: 0.75rem; color: var(--muted); font-weight: 600; }
+
+/* Feedback view (User Story 2) */
+.feedback-section { margin: 0 0 16px; }
+.feedback-section h2 { font-size: 1.1rem; margin: 8px 0; }
+.feedback-card { border: 1px solid #e5e7eb; border-radius: 12px; padding: 10px 12px; margin: 0 0 8px; }
+.feedback-card p { margin: 0 0 4px; }
+.label { color: var(--muted); font-size: 0.9rem; }
+.original { color: #991b1b; }
+.corrected { color: #166534; font-weight: 600; }
+.phrase { font-weight: 600; }
+.bilingual .en { margin: 0; }
+.bilingual .pl { margin: 2px 0 0; color: var(--muted); font-size: 0.92rem; font-style: italic; }
+.tips { padding-left: 20px; margin: 0; }
+.tips li { margin: 0 0 8px; }

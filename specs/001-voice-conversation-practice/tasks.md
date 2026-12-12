@@ -98,7 +98,7 @@ after T040 so existing IDs stay stable.
 - [X] T044 [US1] Extend `backend/tests/test_api.py`: default mode is `auto`, `button` is passed through, invalid mode → 422; add a unit test that the auto and button configs from `backend/app/gemini.py` contain the expected settings
 - [X] T045 [P] [US1] Add a talk-mode choice (automatic / button) to the start view and a "Speak"/"Done" toggle button to the session view in `frontend/index.html` and `frontend/styles.css`
 - [X] T046 [US1] In `frontend/live.js` add `startActivity()` / `endActivity()` (`activityStart` / `activityEnd`); in `frontend/app.js` send the chosen `talk_mode`, store data-model.md `ConversationSession.talkMode`, and in button mode send microphone audio only while data-model.md `ConversationSession.userSpeaking` is true; "Speak" also clears partner playback
-- [ ] T047 [US1] Validate the new talk-mode Gherkin scenarios in `specs/001-voice-conversation-practice/spec.md` manually on desktop (SC-008)
+- [X] T047 [US1] Validate the new talk-mode Gherkin scenarios in `specs/001-voice-conversation-practice/spec.md` manually on desktop (SC-008)
 
 **Checkpoint**: both talk modes work; ready for deployment (T025)
 
@@ -110,13 +110,14 @@ after T040 so existing IDs stay stable.
 
 **Independent Test**: say "I go to cinema yesterday" during a session; it appears on the feedback screen with a correction and EN + PL explanation; transcript is shown
 
-- [ ] T026 [P] [US2] Write the feedback instruction in `backend/app/prompts.py`: analyse only the user's turns; for each mistake give original, corrected, short B1 English explanation and Polish translation; pronunciation notes from the audio; 2-3 tips in English and Polish (FR-011, FR-012)
-- [ ] T027 [US2] Implement Pydantic models and `analyse_feedback()` in `backend/app/gemini.py`: models for data-model.md `FeedbackReport.enough_speech`, `FeedbackReport.mistakes`, `FeedbackReport.pronunciation`, `FeedbackReport.tips`, `Mistake.original`, `Mistake.corrected`, `Mistake.explanation_en`, `Mistake.explanation_pl`, `PronunciationNote.phrase`, `PronunciationNote.note_en`, `PronunciationNote.note_pl`, `Tip.text_en`, `Tip.text_pl`; call `FEEDBACK_MODEL` with the transcript and inline WAV audio, JSON response schema, one retry on invalid JSON, per research.md R6
-- [ ] T028 [US2] Add `POST /api/feedback` to `backend/app/main.py` using `require_access`: validate `turns` (0-500, speaker `user`/`partner`) and audio size (`MAX_AUDIO_BYTES` → 413); return `enough_speech: false` with empty lists without calling Gemini when the user's turns contain fewer than `MIN_USER_WORDS` words (data-model.md `FeedbackReport.enough_speech`); 503 on Gemini failure, per contracts/api.md
-- [ ] T029 [US2] Write `backend/tests/test_feedback.py` with a faked Gemini: valid report returned, invalid JSON retried then 503, not-enough-speech shortcut at `MIN_USER_WORDS` - 1 and `MIN_USER_WORDS` words, 413 for large audio, 422 for bad speaker, 401 without token
-- [ ] T030 [US2] Implement the feedback flow in `frontend/app.js`: after the session ends show a loading state, send transcript + WAV (base64) to `/api/feedback`, render mistakes, pronunciation notes and tips in English with Polish below, the labelled transcript, a "no mistakes" message for an empty list, a "not enough speech" message, and the "New conversation" action back to the start view; on 401/503 from `/api/feedback` show a friendly message (FR-013) and still show the transcript
-- [ ] T031 [P] [US2] Add feedback view styles to `frontend/styles.css` (mistake cards, EN/PL text, transcript bubbles)
-- [ ] T032 [US2] Validate all User Story 2 Gherkin scenarios in `specs/001-voice-conversation-practice/spec.md` manually on desktop and iPhone; check feedback appears within 15 s (SC-004)
+- [X] T026 [P] [US2] Write the feedback instruction in `backend/app/prompts.py`: analyse only the user's turns; for each mistake give original, corrected, short B1 English explanation and Polish translation; pronunciation notes from the audio; 2-3 tips in English and Polish; ignore punctuation and capital letters (FR-011, FR-012, FR-021)
+- [X] T027 [US2] Implement Pydantic models and `analyse_feedback()` in `backend/app/gemini.py`: models for data-model.md `FeedbackReport.enough_speech`, `FeedbackReport.mistakes`, `FeedbackReport.pronunciation`, `FeedbackReport.tips`, `Mistake.original`, `Mistake.corrected`, `Mistake.explanation_en`, `Mistake.explanation_pl`, `PronunciationNote.phrase`, `PronunciationNote.note_en`, `PronunciationNote.note_pl`, `Tip.text_en`, `Tip.text_pl`; call `FEEDBACK_MODEL` with the transcript and inline WAV audio, JSON response schema, one retry on invalid JSON, per research.md R6
+- [X] T028 [US2] Add `POST /api/feedback` to `backend/app/main.py` using `require_access`: validate `turns` (0-500, speaker `user`/`partner`) and audio size (`MAX_AUDIO_BYTES` → 413); return `enough_speech: false` with empty lists without calling Gemini when the user's turns contain fewer than `MIN_USER_WORDS` words (data-model.md `FeedbackReport.enough_speech`); 503 on Gemini failure, per contracts/api.md
+- [X] T029 [US2] Write `backend/tests/test_feedback.py` with a faked Gemini: valid report returned, invalid JSON retried then 503, not-enough-speech shortcut at `MIN_USER_WORDS` - 1 and `MIN_USER_WORDS` words, 413 for large audio, 422 for bad speaker, 401 without token
+- [X] T030 [US2] Implement the feedback flow in `frontend/app.js`: after the session ends show a loading state, send transcript + WAV (base64) to `/api/feedback`, render mistakes, pronunciation notes and tips in English with Polish below, the labelled transcript, a "no mistakes" message for an empty list, a "not enough speech" message, and the "New conversation" action back to the start view; on 401/503 from `/api/feedback` show a friendly message (FR-013) and still show the transcript
+- [X] T031 [P] [US2] Add feedback view styles to `frontend/styles.css` (mistake cards, EN/PL text, transcript bubbles)
+- [X] T048 [US2] Fix found in testing: when the session ends while the user is still speaking, close the user's turn (`activityEnd` / `audioStreamEnd`) and wait up to 3 s for the last input transcription before closing, in `frontend/app.js` and `frontend/live.js` (FR-010)
+- [X] T032 [US2] Validate all User Story 2 Gherkin scenarios in `specs/001-voice-conversation-practice/spec.md` manually on desktop and iPhone; check feedback appears within 15 s (SC-004)
 
 **Checkpoint**: conversation + feedback work end to end
 
@@ -128,11 +129,11 @@ after T040 so existing IDs stay stable.
 
 **Independent Test**: wrong code rejected; right code works; reopening asks again; 5 wrong codes → locked for 5 minutes
 
-- [ ] T033 [US3] Add the lock-out to `backend/app/access.py`: count consecutive failures, lock for `LOCKOUT_SECONDS` after `MAX_ATTEMPTS`, refuse even a correct passcode while locked, reset after the lock expires or after a correct passcode (data-model.md `AccessGuard.failed_attempts`, `AccessGuard.locked_until`, FR-017)
-- [ ] T034 [US3] Update `POST /api/unlock` in `backend/app/main.py`: 401 includes `attempts_left`; 429 `locked` with `retry_after_seconds` and a `Retry-After` header, per contracts/api.md
-- [ ] T035 [US3] Extend `backend/tests/test_access.py` and `backend/tests/test_api.py` with the fake clock: lock after 5 failures, correct passcode refused while locked, unlock after expiry, `attempts_left` values, 429 body and header
-- [ ] T036 [US3] Update the passcode view in `frontend/app.js`: show attempts left and a "try again in N minutes" message on 429
-- [ ] T037 [US3] Validate all User Story 3 Gherkin scenarios in `specs/001-voice-conversation-practice/spec.md` manually, including "passcode is required again after reopening" on iPhone
+- [X] T033 [US3] Add the lock-out to `backend/app/access.py`: count consecutive failures, lock for `LOCKOUT_SECONDS` after `MAX_ATTEMPTS`, refuse even a correct passcode while locked, reset after the lock expires or after a correct passcode (data-model.md `AccessGuard.failed_attempts`, `AccessGuard.locked_until`, FR-017)
+- [X] T034 [US3] Update `POST /api/unlock` in `backend/app/main.py`: 401 includes `attempts_left`; 429 `locked` with `retry_after_seconds` and a `Retry-After` header, per contracts/api.md
+- [X] T035 [US3] Extend `backend/tests/test_access.py` and `backend/tests/test_api.py` with the fake clock: lock after 5 failures, correct passcode refused while locked, unlock after expiry, `attempts_left` values, 429 body and header
+- [X] T036 [US3] Update the passcode view in `frontend/app.js`: show attempts left and a "try again in N minutes" message on 429
+- [X] T037 [US3] Validate all User Story 3 Gherkin scenarios in `specs/001-voice-conversation-practice/spec.md` manually, including "passcode is required again after reopening" on iPhone
 
 **Checkpoint**: all three user stories work independently
 
@@ -140,8 +141,8 @@ after T040 so existing IDs stay stable.
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T038 [P] Update `README.md`: what the app is, link to quickstart.md, required environment variables, link to docs/learning
-- [ ] T039 Security check: confirm `.env` is untracked and no API key or passcode value appears anywhere in the repository (`git grep`) or in `frontend/` files (Constitution IV)
+- [X] T038 [P] Update `README.md`: what the app is, link to quickstart.md, required environment variables, link to docs/learning
+- [X] T039 Security check: confirm `.env` is untracked and no API key or passcode value appears anywhere in the repository (`git grep`) or in `frontend/` files (Constitution IV)
 - [ ] T040 Run `pytest backend/tests` and the full quickstart.md validation on the deployed iPhone version; record SC-001 to SC-005 observations in `specs/001-voice-conversation-practice/checklists/acceptance.md`
 
 ---

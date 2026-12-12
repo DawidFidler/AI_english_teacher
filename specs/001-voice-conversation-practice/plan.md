@@ -41,7 +41,7 @@ also serves the static HTML/CSS/JS frontend and is hosted for free on **Render**
 | Principle | Check | Result |
 |-----------|-------|--------|
 | I. Simplicity First | 3 runtime Python deps + 1 browser SDK, no frontend framework, no database, no build step; one deployable service | PASS |
-| II. Free Tier First | `gemini-4-live` and `gemini-2.5-flash-lite` free tier; Render free hosting; no paid service chosen | PASS |
+| II. Free Tier First | `gemini-4-live` and `gemini-3.5-flash-lite` free tier; Render free hosting; no paid service chosen | PASS |
 | III. Mobile First | Safari-compatible Web Audio APIs; audio starts in the Start tap handler; Render gives HTTPS; desktop works via localhost | PASS |
 | IV. Secrets Stay Secret | API key and passcode only in env vars / gitignored `.env`; browser gets one-use ephemeral tokens; system instruction locked server-side | PASS |
 | V. Testable by Design | every user story has Gherkin acceptance scenarios; pytest covers passcode, lock-out, tokens, API, feedback parsing | PASS |
@@ -113,7 +113,7 @@ and no CORS. Folders are flat (no `models/`, `services/` layers) because the app
 | `ACCESS_TOKEN_TTL_SECONDS` | 3600 | research R7 |
 | `LIVE_MODEL` | `gemini-4-live` | research R1 |
 | `LIVE_VOICE` | empty = the model's default voice (optional prebuilt voice name) | research R1 |
-| `FEEDBACK_MODEL` | `gemini-2.5-flash-lite` | research R6 |
+| `FEEDBACK_MODEL` | `gemini-3.5-flash-lite` | research R6 |
 | `MAX_AUDIO_BYTES` | 15 MB | contracts |
 | `MIN_USER_WORDS` | 15 | spec edge case "almost nothing said" |
 | `TALK_MODES` | `auto`, `button` (default `auto`) | FR-018, research R12 |

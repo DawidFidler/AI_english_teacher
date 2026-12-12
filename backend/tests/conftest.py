@@ -44,6 +44,21 @@ class FakeLiveTokens:
         }
 
 
+class FakeFeedbackModel:
+    """Replaces the real feedback model call; returns prepared texts in order."""
+
+    def __init__(self) -> None:
+        self.responses: list[str] = []
+        self.calls: list[list] = []
+        self.fail_with: Exception | None = None
+
+    def __call__(self, contents: list) -> str:
+        self.calls.append(contents)
+        if self.fail_with is not None:
+            raise self.fail_with
+        return self.responses.pop(0)
+
+
 @pytest.fixture
 def clock() -> FakeClock:
     return FakeClock()
@@ -60,8 +75,17 @@ def live_tokens() -> FakeLiveTokens:
 
 
 @pytest.fixture
-def client(guard: AccessGuard, live_tokens: FakeLiveTokens) -> TestClient:
-    return TestClient(create_app(guard=guard, live_token_creator=live_tokens))
+def feedback_model() -> FakeFeedbackModel:
+    return FakeFeedbackModel()
+
+
+@pytest.fixture
+def client(
+    guard: AccessGuard, live_tokens: FakeLiveTokens, feedback_model: FakeFeedbackModel
+) -> TestClient:
+    return TestClient(
+        create_app(guard=guard, live_token_creator=live_tokens, feedback_generate=feedback_model)
+    )
 
 
 @pytest.fixture

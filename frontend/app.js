@@ -20,6 +20,8 @@ const MESSAGES = {
   pageHidden: "The conversation ended because the app was closed or the phone was locked.",
   serverUnreachable: "Cannot reach the server. Check your internet connection.",
   sessionExpired: "Your session expired. Please enter the passcode again.",
+  feedbackSessionExpired: "Your access expired, so feedback could not be prepared. Your transcript is below.",
+  feedbackUnavailable: "Feedback is unavailable right now. Your transcript is below.",
   generic: "Something went wrong. Please try again.",
 };
 
@@ -80,7 +82,13 @@ async function onPasscodeSubmit(event) {
     showView("start");
     return;
   }
-  showMessage(errorBox, result.data.message || MESSAGES.generic);
+  // 401 tells how many attempts are left; 429 already says when to try again (FR-017).
+  let text = result.data.message || MESSAGES.generic;
+  const left = result.data.attempts_left;
+  if (result.status === 401 && Number.isInteger(left)) {
+    text += ` ${left} attempt${left === 1 ? "" : "s"} left.`;
+  }
+  showMessage(errorBox, text);
 }
 
 // --- Conversation session (User Story 1, data-model.md ConversationSession) ---
@@ -167,8 +175,13 @@ async function onStartTap() {
 
 function liveHandlers(session) {
   return {
-    onAudio: (data) => session.audio.play(data),
-    onUserText: (text) => session.transcript.add("user", text),
+    onAudio: (data) => {
+      if (session.status === "active" || session.status === "wrapping_up") session.audio.play(data);
+    },
+    onUserText: (text) => {
+      session.transcript.add("user", text);
+      session.onUserTextArrived?.();
+    },
     onPartnerText: (text) => session.transcript.add("partner", text),
     onInterrupted: () => session.audio.clearPlayback(),
     onTurnComplete: () => {
@@ -248,11 +261,14 @@ function formatTime(seconds) {
 }
 
 async function endSession(session, reason, message) {
-  if (session.status === "ended") return; // end only once
-  session.status = "ended";
+  if (session.status === "ending" || session.status === "ended") return; // end only once
+  session.status = "ending"; // stops sending the microphone and playing the partner
   session.endedAt = Date.now();
   session.endReason = reason;
   clearInterval(session.timer);
+  session.audio.clearPlayback();
+  if (reason !== "error") await flushUserSpeech(session);
+  session.status = "ended";
   try {
     session.live?.close();
   } catch {
@@ -262,14 +278,161 @@ async function endSession(session, reason, message) {
   showFeedback(session, message);
 }
 
-// --- Feedback view (MVP: transcript only; analysis comes with User Story 2) ---
+// The transcription of what the user was saying arrives only when their turn ends. If the
+// session ends mid-sentence, close the user's turn and wait briefly for that text (FR-010).
+const FLUSH_MAX_MS = 3000; // never wait longer than this
+const FLUSH_QUIET_MS = 800; // after text starts arriving, stop once it has been quiet this long
 
-function showFeedback(session, message) {
+async function flushUserSpeech(session) {
+  if (!session.live) return;
+  $("session-status").textContent = "Finishing…";
+  try {
+    if (session.talkMode === "button") {
+      if (session.userSpeaking) session.live.endActivity();
+    } else {
+      session.live.endAudioStream();
+    }
+  } catch {
+    return; // connection already gone - nothing more will arrive
+  }
+  session.userSpeaking = false;
+  await new Promise((resolve) => {
+    let quietTimer;
+    const finish = () => {
+      clearTimeout(maxTimer);
+      clearTimeout(quietTimer);
+      session.onUserTextArrived = null;
+      resolve();
+    };
+    const maxTimer = setTimeout(finish, FLUSH_MAX_MS);
+    session.onUserTextArrived = () => {
+      clearTimeout(quietTimer);
+      quietTimer = setTimeout(finish, FLUSH_QUIET_MS);
+    };
+  });
+}
+
+// --- Feedback view (User Story 2, FR-011, FR-012) ---
+
+async function showFeedback(session, message) {
   showView("feedback");
   showMessage($("feedback-error"), message);
-  $("feedback-status").textContent = "Detailed feedback is coming in the next version.";
+  $("feedback-status").textContent = "Analysing your conversation…";
   $("feedback-content").replaceChildren();
-  renderTranscript(session.transcript.turns);
+  renderTranscript(session.transcript.turns); // the transcript is shown even if analysis fails
+
+  let result;
+  try {
+    result = await postJson(
+      "/api/feedback",
+      { turns: session.transcript.turns, audio_wav_base64: session.audio.userAudioWavBase64() },
+      { auth: true },
+    );
+  } catch {
+    result = { status: 0, data: {} };
+  }
+  if (state.session !== session) return; // the user already started a new conversation
+
+  if (result.status === 200) {
+    $("feedback-status").textContent = "Your feedback";
+    renderFeedback(result.data);
+    return;
+  }
+  $("feedback-status").textContent = "Feedback is not available";
+  const errorText =
+    result.status === 401 ? MESSAGES.feedbackSessionExpired
+    : result.status === 0 ? MESSAGES.serverUnreachable
+    : result.data.message || MESSAGES.feedbackUnavailable;
+  showMessage($("feedback-error"), [message, errorText].filter(Boolean).join(" "));
+}
+
+function renderFeedback(report) {
+  const content = $("feedback-content");
+  content.replaceChildren();
+
+  if (!report.enough_speech) {
+    content.append(paragraph("There was not enough speech to analyse. Try to talk a bit longer next time.",
+      "Za mało mowy do analizy. Następnym razem spróbuj mówić trochę dłużej."));
+    return;
+  }
+
+  const mistakes = section("Mistakes");
+  if (report.mistakes.length === 0) {
+    mistakes.append(paragraph("No mistakes found - well done!", "Nie znaleziono błędów - brawo!"));
+  } else {
+    for (const m of report.mistakes) {
+      const card = document.createElement("div");
+      card.className = "feedback-card";
+      card.append(
+        line("You said: ", m.original, "original"),
+        line("Better: ", m.corrected, "corrected"),
+        paragraph(m.explanation_en, m.explanation_pl),
+      );
+      mistakes.append(card);
+    }
+  }
+  content.append(mistakes);
+
+  if (report.pronunciation.length > 0) {
+    const pronunciation = section("Pronunciation");
+    for (const note of report.pronunciation) {
+      const card = document.createElement("div");
+      card.className = "feedback-card";
+      card.append(line("", note.phrase, "phrase"), paragraph(note.note_en, note.note_pl));
+      pronunciation.append(card);
+    }
+    content.append(pronunciation);
+  }
+
+  if (report.tips.length > 0) {
+    const tips = section("Tips for next time");
+    const list = document.createElement("ul");
+    list.className = "tips";
+    for (const tip of report.tips) {
+      const item = document.createElement("li");
+      item.append(paragraph(tip.text_en, tip.text_pl));
+      list.append(item);
+    }
+    tips.append(list);
+    content.append(tips);
+  }
+}
+
+// Small DOM helpers. textContent only - model output is never inserted as HTML.
+function section(title) {
+  const wrapper = document.createElement("section");
+  wrapper.className = "feedback-section";
+  const heading = document.createElement("h2");
+  heading.textContent = title;
+  wrapper.append(heading);
+  return wrapper;
+}
+
+function line(label, text, className) {
+  const p = document.createElement("p");
+  p.className = className;
+  if (label) {
+    const strong = document.createElement("span");
+    strong.className = "label";
+    strong.textContent = label;
+    p.append(strong);
+  }
+  p.append(document.createTextNode(text));
+  return p;
+}
+
+function paragraph(english, polish) {
+  const wrapper = document.createElement("div");
+  wrapper.className = "bilingual";
+  const en = document.createElement("p");
+  en.className = "en";
+  en.textContent = english;
+  const pl = document.createElement("p");
+  pl.className = "pl";
+  pl.lang = "pl";
+  pl.textContent = polish;
+  wrapper.append(en, pl);
+  return wrapper;
 }
 
 function renderTranscript(turns) {

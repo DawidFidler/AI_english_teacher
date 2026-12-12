@@ -115,3 +115,27 @@ def test_live_token_invalid_talk_mode_returns_422(client: TestClient, auth_heade
 
     assert response.status_code == 422
     assert live_tokens.calls == 0
+
+
+# --- Lock-out (FR-017, contracts/api.md) ---
+
+
+def test_unlock_wrong_passcode_returns_attempts_left(client: TestClient):
+    response = client.post("/api/unlock", json={"passcode": "wrong"})
+
+    assert response.json()["attempts_left"] == config.MAX_ATTEMPTS - 1
+
+
+def test_unlock_locked_returns_429_with_retry_after(client: TestClient, clock):
+    for _ in range(config.MAX_ATTEMPTS):
+        client.post("/api/unlock", json={"passcode": "wrong"})
+    clock.advance(10)
+
+    response = client.post("/api/unlock", json={"passcode": TEST_PASSCODE})
+
+    assert response.status_code == 429
+    body = response.json()
+    assert body["error"] == "locked"
+    assert body["retry_after_seconds"] == config.LOCKOUT_SECONDS - 10
+    assert response.headers["Retry-After"] == str(config.LOCKOUT_SECONDS - 10)
+    assert "5 minutes" in body["message"]
