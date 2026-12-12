@@ -14,6 +14,7 @@ and **GitHub Spec Kit**, written while building it. One file per step.
 | 07 | [Implement](07-implement.md) | Running implementation, scope, keeping docs in sync |
 | 08 | [Change in progress](08-change-in-progress.md) | Changing an unfinished feature the SDD way |
 | 09 | [Git branches](09-git-branches.md) | Spec Kit git extension, branch per feature, pull requests |
+| 10 | [Feature 002](10-feature-002.md) | Second feature on a branch: review stops, design change, stable IDs |
 
 ## The big picture
 

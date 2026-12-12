@@ -139,3 +139,10 @@ def test_unlock_locked_returns_429_with_retry_after(client: TestClient, clock):
     assert body["retry_after_seconds"] == config.LOCKOUT_SECONDS - 10
     assert response.headers["Retry-After"] == str(config.LOCKOUT_SECONDS - 10)
     assert "5 minutes" in body["message"]
+
+
+def test_frontend_files_are_revalidated_by_the_browser(client):
+    # Without this a browser may keep an old app file after an update (feature 002).
+    response = client.get("/audio.js")
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-cache"

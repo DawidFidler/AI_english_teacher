@@ -17,6 +17,8 @@ export class AudioEngine {
     this.userPcm = []; // Int16Array chunks: the user's whole session (ConversationSession.userAudio)
     this.playbackSources = new Set();
     this.nextPlayTime = 0;
+    this.outputAnalyser = null; // partner voice loudness for Fidgy's mouth (feature 002, research R2)
+    this.micLevel = 0; // latest microphone loudness 0-1, for the listening look (research R3)
   }
 
   // MUST be called directly inside a tap handler (FR-002): iOS only allows audio after a user gesture.
@@ -29,6 +31,11 @@ export class AudioEngine {
       navigator.audioSession.type = "play-and-record";
     }
     await this.context.resume();
+
+    // Every partner chunk plays through this analyser, so the mouth follows exactly what is heard.
+    this.outputAnalyser = this.context.createAnalyser();
+    this.outputAnalyser.fftSize = 512;
+    this.outputAnalyser.connect(this.context.destination);
 
     try {
       this.stream = await navigator.mediaDevices.getUserMedia({
@@ -54,6 +61,9 @@ export class AudioEngine {
   }
 
   #handleFrames(frames) {
+    let sum = 0;
+    for (let i = 0; i < frames.length; i++) sum += frames[i] * frames[i];
+    this.micLevel = Math.sqrt(sum / Math.max(1, frames.length));
     const samples = downsample(frames, this.context.sampleRate, INPUT_RATE);
     for (const sample of samples) this.pending.push(sample);
     while (this.pending.length >= CHUNK_SAMPLES) {
@@ -73,7 +83,7 @@ export class AudioEngine {
 
     const source = this.context.createBufferSource();
     source.buffer = buffer;
-    source.connect(this.context.destination);
+    source.connect(this.outputAnalyser ?? this.context.destination);
     const startAt = Math.max(this.context.currentTime, this.nextPlayTime);
     source.start(startAt);
     this.nextPlayTime = startAt + buffer.duration;
@@ -107,6 +117,8 @@ export class AudioEngine {
     this.stream = null;
     this.workletNode = null;
     this.context = null;
+    this.outputAnalyser = null;
+    this.micLevel = 0;
   }
 
   // 16 kHz mono 16-bit WAV of everything the user said (sent for feedback in User Story 2).

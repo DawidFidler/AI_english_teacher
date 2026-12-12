@@ -18,7 +18,7 @@ ACCESS_TOKEN_TTL_SECONDS = 3600  # how long one unlock is valid
 
 # --- Gemini models (research R1, R6) ---
 LIVE_MODEL = "gemini-4-live"
-LIVE_VOICE = ""  # empty = the model's default voice
+LIVE_VOICE = "Orus"  # Fidgy's male voice, chosen by the owner by ear (feature 002, research R1)
 # The JS SDK supports ephemeral tokens on v1alpha only; switch here if Google changes it.
 LIVE_API_VERSION = "v1alpha"
 LIVE_TOKEN_SESSION_START_SECONDS = 60  # time to open the Live session with a new token

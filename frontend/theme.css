@@ -1,0 +1,20 @@
+/*
+ * Theme: the ONE place for colours (FR-019). Fidgy's look is in img/fidgy/ (FR-005).
+ * Colour mood "playful violet" - values and contrast ratios: specs/002-partner-look-and-feel/research.md R4.
+ * Change a value here and every screen follows.
+ */
+
+:root {
+  /* App colours (FR-017, FR-018) */
+  --color-bg: #EEEDFE;            /* page background, gradient start */
+  --color-bg-end: #CECBF6;        /* page background, gradient end */
+  --color-surface: #FFFFFF;       /* cards */
+  --color-text: #26215C;          /* body text: 12.5:1 on bg, 14.4:1 on surface */
+  --color-text-muted: #534AB7;    /* hints, labels: 6.0:1 on bg */
+  --color-primary: #534AB7;       /* main buttons, white text 6.9:1 */
+  --color-accent: #D4537E;        /* decoration and time bar only - never behind text (3.9:1) */
+  --color-accent-strong: #993556; /* pink with white text 7.0:1 */
+  --color-danger: #A32D2D;        /* End button, "You said": 7.1:1 on white */
+  --color-danger-soft: #FCEBEB;   /* error message background (danger text on it) */
+  --color-success: #27500A;       /* "Better": 9.4:1 on white */
+}
