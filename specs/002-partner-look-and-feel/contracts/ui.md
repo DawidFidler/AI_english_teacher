@@ -16,8 +16,11 @@ modules, so the parts can change independently.
 | `#start-avatar` | start view | slot; avatar mounted with `greeting` on (FR-016) |
 | `.speech-bubble` | next to the greeting avatars | Fidgy's line on the passcode and start screens (FR-020) |
 | `#session-avatar` | session view | slot; avatar mounted for the session (FR-001) |
-| `.partner-name` | under each avatar | text "Fidgy" (FR-007) |
+| `.partner-name` | on the session avatar (`.hero-name` chip) | text "Fidgy" (FR-007) |
 | `#time-bar` / `#time-bar-fill` | session view, replaces `#session-timer` | `role="progressbar"`, `aria-valuemin=0`, `aria-valuemax=100`, `aria-valuenow`, `aria-label="Time left"`; no visible numbers (FR-009) |
+| `.backdrop` | first child of `<body>`, `aria-hidden` | lively background: `.blob` ×3 and `.bubble` ×9 (FR-023, research R7) |
+| `.stage` | passcode and start views | greeting layout: `.ring` around the avatar slot, bubble and controls below (FR-021) |
+| `.hero` / `.hero-panel` | session view | full-width avatar fading into the background / frosted panel with status, bar, hint, buttons (FR-022) |
 
 ## Layers inside `#fidgy-template` (research R5)
 

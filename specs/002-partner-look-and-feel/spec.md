@@ -207,6 +207,24 @@ Scenario: Mistakes and corrections stay easy to tell apart
   Given the feedback screen shows mistakes
   When the user looks at a mistake
   Then the original phrase and the corrected phrase are still clearly different
+
+Scenario: Fidgy is the centre of the greeting screens
+  Given the user opens the passcode or the start screen on the iPhone
+  When the screen appears
+  Then Fidgy is shown large in a round, colourful frame
+  And his speech bubble and the controls are below him without scrolling
+
+Scenario: Fidgy fills the session screen
+  Given a conversation is in progress on the iPhone
+  When the user looks at the screen
+  Then Fidgy is shown across the full width of the screen, fading into the background
+  And the time bar and the End button are on a panel at the bottom without scrolling
+
+Scenario: The background is lively but calm
+  Given any screen of the app
+  When the user looks at the background
+  Then it shows soft colourful shapes and small bubbles instead of a plain colour
+  And when the phone is set to reduce motion, the background does not move
 ```
 
 ### Edge Cases
@@ -264,6 +282,17 @@ Scenario: Mistakes and corrections stay easy to tell apart
 - **FR-020**: The passcode screen MUST show Fidgy animated and waving like on the start screen,
   with a speech bubble asking the user to enter the passcode to talk with him. On the start
   screen the existing invitation text is shown in the same kind of speech bubble.
+- **FR-021**: On the passcode and start screens Fidgy MUST be the main element: shown large
+  (most of the screen width on a phone) in a round, colourful frame, with the speech bubble and
+  controls below him.
+- **FR-022**: On the session screen Fidgy MUST be shown across the full width of the screen and
+  fade into the background; the session status, time bar, hint and buttons MUST sit on a panel at
+  the bottom of the screen.
+- **FR-023**: The background of every screen MUST show soft colourful shapes and small floating
+  bubbles in the style's colours instead of a plain colour or a white window; with reduce motion
+  set it MUST stay still (FR-013).
+- **FR-024**: At the larger size Fidgy MUST still look sharp on the iPhone (no visible blur or
+  pixels) and the screens of FR-021 and FR-022 MUST fit a 375 px wide phone without scrolling.
 
 ### Key Entities
 
@@ -289,6 +318,8 @@ Scenario: Mistakes and corrections stay easy to tell apart
 - **SC-005**: After one week of use the owner rates the session screen as calmer than the
   countdown version.
 - **SC-006**: The owner rates every screen as "pleasant to look at" and none as "plain".
+- **SC-007**: On the iPhone the owner judges Fidgy as the main thing on the passcode, start and
+  session screens, and sharp at that size.
 
 ## Assumptions
 
@@ -309,7 +340,8 @@ Scenario: Mistakes and corrections stay easy to tell apart
   talk) stays as in feature 001; only his name and voice change.
 - All screens get the new colourful style (FR-017). Their content and controls stay the same,
   except for the "Fidgy" label in the transcript (FR-015) and the greeting Fidgy with a speech
-  bubble on the passcode and start screens (FR-016, FR-020).
+  bubble on the passcode and start screens (FR-016, FR-020), and the larger Fidgy layouts
+  (FR-021, FR-022).
 - The same phones and browsers as in feature 001 are supported (iPhone Safari first, desktop
   Chrome/Edge for testing).
 
@@ -337,3 +369,7 @@ Scenario: Mistakes and corrections stay easy to tell apart
 - Q: Should Fidgy also appear on the passcode screen (owner idea after the first test)? → A: Yes,
   waving, with a speech bubble asking for the passcode; the start screen invitation uses the same
   bubble (FR-020).
+- Q: Should Fidgy be larger and the background more interesting (owner idea after a proof of
+  concept with two layouts)? → A: Yes; greeting screens use the "stage" layout (large round
+  portrait), the session screen uses the "hero" layout (full width, fading into the background),
+  and all screens get a lively background instead of a white window (FR-021 to FR-024, SC-007).

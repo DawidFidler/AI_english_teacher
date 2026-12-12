@@ -18,6 +18,7 @@ description: "Task list for feature 002 - Partner Look and Feel"
 T027 was added after the owner's first test (FR-020) and placed before T012.
 T003, T004, T006, T009 and T024 were reworded after the owner's review replaced the SVG drawing with
 generated frames (research R5, revised).
+T028-T033 were added after the owner reviewed a proof of concept with a larger Fidgy (FR-021 to FR-024, research R7).
 
 ## Format: `[ID] [P?] [Story] Description`
 
@@ -115,6 +116,21 @@ generated frames (research R5, revised).
 
 - [X] T025 Check the layout at 375 px width and in landscape on the iPhone: avatar, time bar and End button visible without scrolling; adjust `frontend/styles.css` (spec edge case)
 - [X] T026 Run `uv run python -m pytest` and the full `specs/002-partner-look-and-feel/quickstart.md` on the deployed iPhone version after merge; update `docs/learning/` with a note on this feature and tick the backlog avatar item in `docs/backlog.md` - pytest 42 passed, learning note 10 and backlog done 2026-12-12; iPhone check on Render by the owner after merge
+
+---
+
+## Phase 8: Larger Fidgy and lively background (FR-021 to FR-024, added after the proof of concept)
+
+**Goal**: Fidgy is the main element of the passcode, start and session screens; no white window
+
+**Independent Test**: the three new User Story 4 scenarios in spec.md on a 375 px phone and in landscape
+
+- [X] T028 Rebuild Fidgy's frames at 1024 px from the originals and update the overlay positions in `#fidgy-template` in `frontend/index.html` (FR-024, research R7)
+- [X] T029 Add the background layer (`.backdrop` with blobs and bubbles) to `frontend/index.html` and its styles, with reduced motion support, to `frontend/styles.css` (FR-023, contracts/ui.md)
+- [X] T030 Change the passcode and start views in `frontend/index.html` to the `.stage` layout with the ring, and style it in `frontend/styles.css` (FR-021)
+- [X] T031 Change the session view in `frontend/index.html` to the `.hero` layout with the bottom `.hero-panel`, and style it in `frontend/styles.css`; keep all element ids used by `frontend/app.js` (FR-022)
+- [X] T032 Check at 375 px and in landscape that the passcode, start and session screens fit without scrolling and the text contrast on the frosted panel is still ≥ 4.5:1; remove `frontend/poc-big-fidgy.html` (FR-018, FR-024) - all three fit at 375x812 and 812x375; worst panel contrast 5.2:1
+- [ ] T033 Owner validates the three new User Story 4 scenarios on desktop; iPhone after merge (SC-007)
 
 ---
 

@@ -9,31 +9,35 @@
   <link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
+  <!-- Lively background behind every screen (FR-023, research R7); bubbles are added by app.js -->
+  <div class="backdrop" aria-hidden="true">
+    <span class="blob blob-1"></span><span class="blob blob-2"></span><span class="blob blob-3"></span>
+  </div>
+
   <main class="app">
     <h1 class="title">English Practice</h1>
 
     <!-- View 1: passcode (User Story 3) -->
     <section id="view-passcode" class="view">
-      <form id="passcode-form" class="card" autocomplete="off">
-        <div class="avatar-block">
-          <div id="passcode-avatar" class="avatar-slot"></div>
-          <p class="speech-bubble">Hi, I'm Fidgy! Enter the passcode and let's talk in English.</p>
-        </div>
-        <label for="passcode-input">Passcode</label>
-        <input id="passcode-input" type="password" inputmode="text" autocomplete="off" required>
-        <button type="submit" class="button primary">Unlock</button>
-        <p id="passcode-error" class="message error" role="alert" hidden></p>
-      </form>
+      <!-- "Stage" layout: large Fidgy in a round frame (FR-021) -->
+      <div class="stage">
+        <div class="ring"><div id="passcode-avatar" class="avatar-slot"></div></div>
+        <p class="speech-bubble">Hi, I'm Fidgy! Enter the passcode and let's talk in English.</p>
+        <form id="passcode-form" class="panel" autocomplete="off">
+          <label for="passcode-input">Passcode</label>
+          <input id="passcode-input" type="password" inputmode="text" autocomplete="off" required>
+          <button type="submit" class="button primary">Unlock</button>
+          <p id="passcode-error" class="message error" role="alert" hidden></p>
+        </form>
+      </div>
     </section>
 
     <!-- View 2: start (User Story 1) -->
     <section id="view-start" class="view" hidden>
-      <div class="card center">
-        <div class="avatar-block">
-          <div id="start-avatar" class="avatar-slot"></div>
-          <p class="partner-name">Fidgy</p>
-        </div>
+      <div class="stage">
+        <div class="ring"><div id="start-avatar" class="avatar-slot"></div></div>
         <p class="speech-bubble">Ready for 5 minutes of English conversation?</p>
+        <div class="panel center">
         <fieldset class="talk-mode">
           <legend>How do you want to talk?</legend>
           <label><input type="radio" name="talk-mode" value="auto" checked> Automatic - the partner replies after a pause</label>
@@ -41,16 +45,18 @@
         </fieldset>
         <button id="start-button" type="button" class="button primary big">Start</button>
         <p id="start-error" class="message error" role="alert" hidden></p>
+        </div>
       </div>
     </section>
 
     <!-- View 3: session (User Story 1) -->
     <section id="view-session" class="view" hidden>
-      <div class="card center">
-        <div class="avatar-block">
-          <div id="session-avatar" class="avatar-slot"></div>
-          <p class="partner-name">Fidgy</p>
-        </div>
+      <!-- "Hero" layout: Fidgy across the full width, controls on a panel at the bottom (FR-022) -->
+      <div class="hero">
+        <div class="hero-mask"><div id="session-avatar" class="avatar-slot"></div></div>
+        <p class="partner-name hero-name">Fidgy</p>
+      </div>
+      <div class="panel hero-panel center">
         <p id="session-status" class="status">Connecting…</p>
         <!-- Time left as a calm bar, no numbers (FR-009, FR-010) -->
         <div id="time-bar" class="time-bar" role="progressbar" aria-label="Time left"
@@ -77,20 +83,20 @@
   </main>
 
   <!-- Fidgy, the partner avatar (feature 002). His look = the frames in img/fidgy/ (FR-005, research R5).
-       Overlay boxes (--x/--y/--w/--h) are where the eyes and mouth crops sit on the 640 px base frame.
+       Overlay boxes (--x/--y/--w/--h) are where the eyes and mouth crops sit on the 1024 px base frame.
        Contract with styles.css and avatar.js: specs/002-partner-look-and-feel/contracts/ui.md -->
   <template id="fidgy-template">
     <div class="fidgy" role="img" aria-label="Fidgy, your conversation partner">
       <div class="fidgy-stack">
-        <img class="fidgy-frame fidgy-base" src="img/fidgy/base.jpg" alt="" width="640" height="640">
+        <img class="fidgy-frame fidgy-base" src="img/fidgy/base.jpg" alt="" width="1024" height="1024">
         <img class="fidgy-frame fidgy-wave" data-show="1" src="img/fidgy/wave-1.jpg" alt="">
         <img class="fidgy-frame fidgy-wave" data-show="2" src="img/fidgy/wave-2.jpg" alt="">
-        <div class="fidgy-eyes" style="--x: 36.5625%; --y: 26.5625%; --w: 26.5625%; --h: 28.75%">
+        <div class="fidgy-eyes" style="--x: 37.1094%; --y: 25.7812%; --w: 25.5859%; --h: 30.2734%">
           <img data-show="blink" src="img/fidgy/blink.jpg" alt="">
           <img data-show="thinking" src="img/fidgy/thinking.jpg" alt="">
           <img data-show="listening" src="img/fidgy/listening.jpg" alt="">
         </div>
-        <div class="fidgy-mouth" style="--x: 36.875%; --y: 43.4375%; --w: 25.9375%; --h: 23.4375%">
+        <div class="fidgy-mouth" style="--x: 37.5%; --y: 44.043%; --w: 25%; --h: 22.2656%">
           <img data-show="half" src="img/fidgy/mouth-half.jpg" alt="">
           <img data-show="open" src="img/fidgy/mouth-open.jpg" alt="">
         </div>

@@ -5,6 +5,8 @@
 
 * { box-sizing: border-box; }
 
+html, body { overflow-x: clip; } /* the hero picture is wider than the screen (research R7) */
+
 body {
   margin: 0;
   min-height: 100dvh;
@@ -131,12 +133,12 @@ h2 { font-size: 1.1rem; margin: 12px 0 0; color: var(--color-primary); }
 /* Fidgy's line on the greeting screens (FR-020); the tail points up at him. */
 .speech-bubble {
   position: relative; margin: 10px 0 4px; padding: 10px 16px; max-width: 320px;
-  background: var(--color-bg); color: var(--color-text); border-radius: 16px;
+  background: var(--color-surface); color: var(--color-text); border-radius: 16px;
   font-size: 1.05rem; font-weight: 600; text-align: center;
 }
 .speech-bubble::before {
   content: ""; position: absolute; top: -9px; left: 50%; transform: translateX(-50%);
-  border: 10px solid transparent; border-top: 0; border-bottom-color: var(--color-bg);
+  border: 10px solid transparent; border-top: 0; border-bottom-color: var(--color-surface);
 }
 
 .fidgy {
@@ -188,20 +190,89 @@ h2 { font-size: 1.1rem; margin: 12px 0 0; color: var(--color-primary); }
 .fidgy:not([data-wave="0"]) .fidgy-eyes,
 .fidgy:not([data-wave="0"]) .fidgy-mouth { visibility: hidden; }
 
-/* Phone held sideways (spec edge case, T025): Fidgy on the left, controls on the right,
-   so the time bar and End stay visible without scrolling. */
+/* ---- Larger Fidgy and lively background (FR-021 to FR-024, research R7) ---- */
+
+/* Fidgy is the brand now: the title is shown only above the feedback. */
+.app:has(#view-feedback[hidden]) .title { display: none; }
+
+/* Background layer: blurred colour blobs drifting + small rising bubbles. */
+.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.blob { position: absolute; border-radius: 50%; filter: blur(40px); animation: blob-drift 18s ease-in-out infinite; }
+.blob-1 { width: 70vmax; height: 70vmax; background: var(--color-accent); opacity: 0.35; top: -25vmax; right: -30vmax; }
+.blob-2 { width: 80vmax; height: 80vmax; background: var(--color-primary); opacity: 0.22; bottom: -45vmax; left: -40vmax; animation-delay: -6s; }
+.blob-3 { width: 40vmax; height: 40vmax; background: var(--color-bg-end); opacity: 0.6; top: 40%; left: 55%; animation-delay: -12s; }
+@keyframes blob-drift { 50% { transform: translate(4vw, -3vw) scale(1.08); } }
+.bubble {
+  position: absolute; bottom: 0; border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--color-surface) 80%, transparent);
+  background: color-mix(in srgb, var(--color-surface) 25%, transparent);
+  animation: bubble-rise 16s linear infinite;
+}
+@keyframes bubble-rise { from { transform: translateY(10vh); } to { transform: translateY(-110vh); } }
+
+/* Frosted panel for controls on top of the background. */
+.panel {
+  width: 100%; padding: 16px; border-radius: var(--radius);
+  background: color-mix(in srgb, var(--color-surface) 82%, transparent);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: 0 8px 30px color-mix(in srgb, var(--color-primary) 18%, transparent);
+  display: flex; flex-direction: column; gap: 12px;
+}
+
+/* "Stage" (passcode, start): large Fidgy in a round frame with a slowly turning colour ring. */
+.stage { display: flex; flex-direction: column; align-items: center; gap: 14px; padding-top: 8px; }
+.ring {
+  position: relative; width: min(80vw, 40dvh, 400px); aspect-ratio: 1; border-radius: 50%;
+  box-shadow: 0 0 0 10px color-mix(in srgb, var(--color-surface) 50%, transparent),
+              0 20px 50px color-mix(in srgb, var(--color-primary) 35%, transparent);
+}
+.ring::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(var(--color-primary), var(--color-accent), var(--color-accent-strong), var(--color-primary));
+  animation: ring-turn 12s linear infinite;
+}
+@keyframes ring-turn { to { transform: rotate(360deg); } }
+.ring .avatar-slot { position: absolute; inset: 7px; width: auto; border-radius: 50%; overflow: hidden; }
+.stage .speech-bubble { margin: 4px 0 0; }
+
+/* "Hero" (session): Fidgy across the full width, fading into the background. */
+#view-session:not([hidden]) { display: flex; flex-direction: column; min-height: calc(100dvh - 40px); }
+.hero {
+  position: relative;
+  /* wider than the screen (sides cropped) but never so tall that the panel is pushed off screen */
+  width: clamp(240px, calc(100dvh - 300px), 125vw);
+  margin-left: 50%; transform: translateX(-50%);
+}
+.hero .avatar-slot { width: 100%; }
+.hero .fidgy-stack { border-radius: 0; }
+/* The fade mask sits on the still .hero box, so Fidgy sways inside it without a moving edge.
+   #000 in a mask = fully visible (opacity only, not a colour). */
+.hero-mask {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 70%, transparent 100%), radial-gradient(ellipse 75% 100% at 50% 40%, #000 60%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 70%, transparent 100%), radial-gradient(ellipse 75% 100% at 50% 40%, #000 60%, transparent 100%);
+  mask-composite: intersect;
+}
+.hero-name {
+  position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%);
+  background: var(--color-primary); color: var(--color-surface); padding: 4px 16px; border-radius: 999px;
+}
+.hero-panel { margin-top: auto; }
+.ring .fidgy-stack { border-radius: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .blob, .bubble, .ring::before { animation: none; }
+  .bubble { display: none; }
+}
+
+/* Phone held sideways (spec edge case, T025/T032): Fidgy on the left, the rest on the right. */
 @media (orientation: landscape) and (max-height: 500px) {
-  .title { display: none; }
-  .app { max-width: 760px; padding-top: max(10px, env(safe-area-inset-top)); }
-  .card:has(> .avatar-block) {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    column-gap: 24px;
-    align-items: center;
-  }
-  /* 5 rows = the most controls a greeting or session card shows at once */
-  .card:has(> .avatar-block) > .avatar-block { grid-column: 1; grid-row: 1 / span 5; align-self: center; }
-  .card:has(> .avatar-block) > :not(.avatar-block) { grid-column: 2; }
-  .avatar-slot { width: min(170px, 42vh); }
+  .app { max-width: 820px; padding-top: max(10px, env(safe-area-inset-top)); }
+  .stage { display: grid; grid-template-columns: auto 1fr; column-gap: 24px; align-items: center; }
+  .stage > .ring { grid-row: 1 / span 2; width: min(42vw, 72dvh); }
+  .stage > :not(.ring) { grid-column: 2; }
+  #view-session:not([hidden]) { display: grid; grid-template-columns: auto 1fr; column-gap: 20px; align-items: center; min-height: 0; }
+  .hero { width: min(48vw, 88dvh); margin: 0; transform: none; }
+  .hero-panel { margin: 0; }
   .speak { min-height: 72px; }
 }

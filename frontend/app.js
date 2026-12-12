@@ -500,9 +500,25 @@ function init() {
     }
   });
   // Fidgy greets the user on the start screen (FR-016): blinks, sways and waves; no sound before Start.
+  addBackgroundBubbles();
   state.startAvatar = mountAvatar($("start-avatar"), { greeting: true });
   mountAvatar($("passcode-avatar"), { greeting: true }); // FR-020
   showView("passcode");
 }
 
 init();
+
+// Small bubbles rising in the background (FR-023, research R7); random size, place and speed.
+function addBackgroundBubbles() {
+  const backdrop = document.querySelector(".backdrop");
+  for (let i = 0; i < 9; i++) {
+    const bubble = document.createElement("span");
+    bubble.className = "bubble";
+    const size = 10 + Math.random() * 34;
+    Object.assign(bubble.style, {
+      width: `${size}px`, height: `${size}px`, left: `${Math.random() * 100}%`,
+      animationDuration: `${12 + Math.random() * 14}s`, animationDelay: `${-Math.random() * 20}s`,
+    });
+    backdrop.append(bubble);
+  }
+}

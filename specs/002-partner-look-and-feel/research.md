@@ -117,3 +117,27 @@ Decisions for feature 002. Format: Decision / Rationale / Alternatives considere
 - **Rationale**: keeps the voice smooth on older iPhones and respects the accessibility setting.
 - **Alternatives considered**: JavaScript-driven animation for everything (more main-thread
   work); no reduced-motion support (fails FR-013).
+
+## R7. Large Fidgy layouts and lively background (FR-021 to FR-024)
+
+- **Context**: after US1-US4 the owner found Fidgy too small inside a white card. A proof of concept
+  (`poc-big-fidgy.html`, removed after the decision) showed two layouts on a 375 px phone; the owner
+  chose "stage" for the greeting screens and "hero" for the session screen.
+- **Decision**:
+  - **Stage** (passcode, start): the white card is removed; Fidgy sits in a circle about 80 % of the
+    screen width with a conic-gradient ring in primary, accent and accent-strong colours that turns
+    slowly (the portrait itself counter-rotates, so it stays upright). Bubble and controls below.
+  - **Hero** (session): Fidgy about 125 % of the width (sides cropped, centred), limited by the
+    screen height; a CSS `mask-image` fades the picture's edges into the background. Status, time
+    bar, hint and buttons sit on a frosted panel (`backdrop-filter: blur`) at the bottom.
+  - **Background**: a fixed layer behind all screens with three large blurred colour blobs
+    (`theme.css` colours) that drift slowly and 9 small bubbles that rise; only `transform` is
+    animated. `prefers-reduced-motion` stops the ring, blobs and bubbles.
+  - **Sharpness**: frames are rebuilt at 1024 px (the size of the generated originals) instead of
+    640 px; the overlay positions are recomputed from the new crops. The feedback screen keeps its
+    white card for readability of the long text.
+- **Rationale**: the owner's review of the proof of concept; everything stays CSS + existing frames,
+  no new dependency, no cost (constitution I, II).
+- **Alternatives considered**: hero on every screen (greeting screens then lack room for the
+  bubble and the passcode field); a static photo-like background picture (more bytes, would need a
+  new generated image).

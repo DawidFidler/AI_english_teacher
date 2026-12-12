@@ -112,7 +112,8 @@ live in one place.
 ## Phase 0 and Phase 1 outputs
 
 - [research.md](./research.md): R1 voice, R2 mouth from loudness, R3 partner state signals,
-  R4 colour palette and contrast, R5 avatar technique, R6 reduced motion and performance
+  R4 colour palette and contrast, R5 avatar technique, R6 reduced motion and performance,
+  R7 large Fidgy layouts and lively background (added after the owner's proof-of-concept review)
 - [data-model.md](./data-model.md): PartnerCharacter, PartnerState (state machine),
   TimeIndicator, Theme
 - [contracts/ui.md](./contracts/ui.md): the frontend contract between HTML, CSS and JS

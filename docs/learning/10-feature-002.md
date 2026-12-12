@@ -43,3 +43,17 @@ time bar instead of the countdown and a colourful style. It was the first featur
 2. Check that variants differ only where intended (here: < 1.2 % of pixels, only in the face).
 3. Use only the changed part (eyes, mouth) as small overlays on the base - no flicker, 156 KB total.
 4. Keep the large originals out of git (`fidgy-originals/` is in `.gitignore`).
+
+## A change after "done", before the merge
+
+After all tasks were ticked and pushed, the owner found Fidgy too small. Because the pull request
+was **not merged yet**, the change went into feature 002 instead of a new feature 003:
+
+1. **Proof of concept first** - a throw-away page with two layouts (`poc-big-fidgy.html`) let the
+   owner choose by looking, not by reading. It was deleted after the decision.
+2. **Spec** - FR-021 to FR-024, SC-007, three Gherkin scenarios, a Clarifications entry.
+3. **Plan** - research R7 records the decision and the rejected alternatives.
+4. **Tasks** - T028-T033 appended; existing IDs unchanged.
+5. **Code**, then a second commit on the same branch - the open pull request updates by itself.
+
+Rule of thumb: open pull request + same topic → extend the feature; merged or a new topic → new feature.
