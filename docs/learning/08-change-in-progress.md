@@ -25,5 +25,5 @@ were edited, and `/speckit-converge` could be used to find missing tasks automat
   tuning them later is a one-line change, not a spec change.
 - A Gherkin scenario should test one behaviour: one When, one Then block. A scenario with two
   When/Then pairs was split in two.
-- Ideas that are *not* taken into work now go to `docs/backlog.md`, so nothing gets lost and
+- Ideas that are *not* taken into work now go to `docs/backlog.md` (a local file, not in git), so nothing gets lost and
   nothing sneaks into the current feature without a spec change.

@@ -44,4 +44,4 @@ Render free web service, auto-deployed on every push to `main`. Settings are in
 ## Learning notes
 
 How this project was built step by step with Spec Kit: [docs/learning](docs/learning/README.md).
-Ideas for later: [docs/backlog.md](docs/backlog.md).
+Ideas for later are kept in a local `docs/backlog.md` (not in git).
