@@ -10,6 +10,7 @@ and **GitHub Spec Kit**, written while building it. One file per step.
 | 03 | [Skills](03-skills.md) | What `.claude/skills/` is and how `/speckit-*` commands work |
 | 04 | [Specify](04-specify.md) | Writing the feature spec: user stories, requirements, clarifications |
 | 05 | [Plan](05-plan.md) | Technical plan: constitution gate, research (ADRs), data model, contracts |
+| 06 | [Tasks](06-tasks.md) | Task list: format, phases, MVP, parallel tasks |
 
 ## The big picture
 

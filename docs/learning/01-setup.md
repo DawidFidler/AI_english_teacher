@@ -80,6 +80,28 @@ Think of `.specify/` like `.git/`: needed, but you normally do not open it.
 
 We also added a `.gitignore` so secrets (`.env`) and local settings never reach GitHub.
 
+## Virtual environment (`.venv`) and uv
+
+A **virtual environment** is a project-local folder (`.venv/`) with its own Python interpreter
+link and its own installed packages. Every project gets its own versions of libraries, so
+projects never break each other, and `requirements.txt` describes exactly what is inside.
+
+| Task | Plain pip | With uv |
+|------|-----------|---------|
+| Create `.venv` | `python -m venv .venv` | `uv venv` |
+| Install packages | activate, then `pip install -r requirements.txt` | `uv pip install -r requirements.txt` (no activation) |
+| Run a command inside it | activate, then `pytest` | `uv run pytest` (finds `.venv` automatically) |
+
+uv does the same job as `venv` + `pip`, only much faster and without the "activate" step.
+
+**In VS Code**: `Ctrl+Shift+P` → "Python: Select Interpreter" → choose `.venv`. Then Pylance
+understands the imports and the Testing panel can run pytest.
+
+**On this machine**: create `.venv` from the installed (signed) Python 3.15. Do not let uv
+download its own Python build - Smart App Control may block it, like `specify.exe`.
+
+`.venv/` is gitignored: it is rebuilt from `requirements*.txt`, never committed.
+
 ## Key takeaways
 
 - A Spec Kit project = normal repo + `.specify/` (engine) + agent commands (`.claude/skills/`).

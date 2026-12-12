@@ -60,7 +60,7 @@ Rules:
 | `mistakes` | list of Mistake | may be empty |
 | `pronunciation` | list of PronunciationNote | may be empty |
 | `tips` | list of Tip | 2-3 items when `enough_speech` is true, otherwise empty |
-| `enough_speech` | bool | false when the user said too little to analyse |
+| `enough_speech` | bool | false when the user's turns contain fewer than `MIN_USER_WORDS` (15) words in total |
 
 ### Mistake
 

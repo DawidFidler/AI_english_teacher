@@ -27,7 +27,7 @@ Responses:
 
 | Status | Body | When |
 |--------|------|------|
-| 200 | `{"access_token": "...", "expires_in": 3600, "session_seconds": 300}` | correct passcode, not locked |
+| 200 | `{"access_token": "...", "expires_in": 3600, "session_seconds": 300, "wrap_up_at_seconds": 280, "hard_stop_seconds": 330}` | correct passcode, not locked |
 | 401 | `{"error": "wrong_passcode", "message": "...", "attempts_left": 3}` | wrong passcode |
 | 429 | `{"error": "locked", "message": "...", "retry_after_seconds": 240}` | locked out (also sent with `Retry-After` header) |
 | 422 | validation error | missing/invalid body |
@@ -88,5 +88,5 @@ Response `200`: a `FeedbackReport` (see data model):
 | 422 | invalid body |
 | 503 | Gemini unavailable or returned invalid JSON after one retry |
 
-If the user said almost nothing, the response is `200` with `enough_speech: false` and empty
+If the user's turns contain fewer than `MIN_USER_WORDS` (15) words, the response is `200` with `enough_speech: false` and empty
 lists (no Gemini call needed).

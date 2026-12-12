@@ -112,9 +112,10 @@ and no CORS. Folders are flat (no `models/`, `services/` layers) because the app
 | `LOCKOUT_SECONDS` | 300 | FR-017 |
 | `ACCESS_TOKEN_TTL_SECONDS` | 3600 | research R7 |
 | `LIVE_MODEL` | `gemini-4-live` | research R1 |
-| `LIVE_VOICE` | one prebuilt voice name, checked at implementation | research R1 |
+| `LIVE_VOICE` | empty = the model's default voice (optional prebuilt voice name) | research R1 |
 | `FEEDBACK_MODEL` | `gemini-2.5-flash-lite` | research R6 |
 | `MAX_AUDIO_BYTES` | 15 MB | contracts |
+| `MIN_USER_WORDS` | 15 | spec edge case "almost nothing said" |
 | `GEMINI_API_KEY`, `APP_PASSCODE` | env vars only | Principle IV |
 
 Session timing values are sent to the browser in the `/api/unlock` response, so the frontend has
