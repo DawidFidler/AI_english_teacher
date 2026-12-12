@@ -21,3 +21,6 @@ dist/
 Thumbs.db
 .vscode/*
 !.vscode/extensions.json
+
+# Spec Kit extension catalog cache (downloaded, not project content)
+.specify/extensions/.cache/
