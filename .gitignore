@@ -1,0 +1,23 @@
+# Secrets - never commit API keys
+.env
+.env.*
+!.env.example
+
+# Local Claude Code settings (may contain personal data)
+.claude/settings.local.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Node / frontend tooling
+node_modules/
+dist/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json

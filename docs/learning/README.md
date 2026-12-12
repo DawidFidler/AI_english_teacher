@@ -1,0 +1,26 @@
+# Learning Notes
+
+Personal notes on how this project is built with **Spec-Driven Development (SDD)**
+and **GitHub Spec Kit**, written while building it. One file per step.
+
+| # | Note | Topic |
+|---|------|-------|
+| 01 | [Setup](01-setup.md) | Tools installed, problems hit on Windows, how to run `specify` |
+| 02 | [Constitution](02-constitution.md) | What a constitution is and what ours says |
+| 03 | [Skills](03-skills.md) | What `.claude/skills/` is and how `/speckit-*` commands work |
+
+## The big picture
+
+```
+constitution → specify → (clarify) → plan → (checklist) → tasks → (analyze) → implement
+  the rules     WHAT/WHY   questions   HOW    req. tests     steps   consistency   code
+```
+
+- **Spec-Driven Development**: write down *what* and *why* first, then *how*, then the code.
+  The spec is the source of truth; code is the result of the spec.
+- **Spec Kit**: a toolkit from GitHub that gives an AI agent (here: Claude Code) a repeatable
+  process: the same steps, the same templates, the same rules every time.
+
+## Tip
+
+Open any note in VS Code and press `Ctrl+Shift+V` for a rendered preview.
