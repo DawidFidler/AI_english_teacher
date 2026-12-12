@@ -8,8 +8,8 @@ Legend: **[001]** = change inside feature 001 (still open) · **[new]** = future
 
 ## Feature 001 - still open (from tasks.md)
 
-- [ ] T024 Validate all User Story 1 scenarios on desktop (first conversation done 2026-12-12)
-- [ ] T025 Deploy + first iPhone test
+- [x] T024 Validate all User Story 1 scenarios on desktop (2026-12-12)
+- [x] T025 Deploy to Render + first iPhone test - works (2026-12-12)
 - [ ] User Story 2 - feedback after the conversation (T026-T032)
 - [ ] User Story 3 - passcode lock-out (T033-T037)
 - [ ] Polish (T038-T040)
@@ -25,7 +25,7 @@ Legend: **[001]** = change inside feature 001 (still open) · **[new]** = future
   so..."). Feedback must not report these as the user's mistakes (no punctuation/capitalisation
   or sentence-fragment errors); judge words and grammar only. Add to the spec before US2.
   *(2026-12-12)*
-- [ ] **[ops] Hosting.** Plan says Render (free, HTTPS). Vercel was suggested - compare before
+- [x] **[ops] Hosting.** Deployed to Render (2026-12-12). Plan says Render (free, HTTPS). Vercel was suggested - compare before
   deploying (Vercel is serverless: in-memory lock-out would not be reliable). *(2026-12-12)*
 - [ ] **[ops] See free-tier usage.** Where to check Gemini API usage and limits (AI Studio
   usage / rate-limit pages). Maybe show "limit reached" clearly in the app (already FR-013).

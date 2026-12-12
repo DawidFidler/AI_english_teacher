@@ -75,8 +75,8 @@ passcode). Phase 5 (US3) adds the lock-out and the remaining passcode behaviour.
 - [X] T021 [US1] Implement the session flow in `frontend/app.js`: inside the Start tap handler create the AudioContext and start the microphone, request `/api/live-token`, connect, then send a short kick-off message so the partner speaks first; set data-model.md `ConversationSession.startedAt` when the Live connection opens; follow the state transitions in data-model.md `ConversationSession` (idle → connecting → active)
 - [X] T022 [US1] Implement timing and ending in `frontend/app.js`: show remaining time; at `wrap_up_at_seconds` send the wrap-up message; close after the goodbye turn completes or at `hard_stop_seconds`; End button closes immediately; set data-model.md `ConversationSession.endedAt` and `ConversationSession.endReason`
 - [X] T023 [US1] Implement error handling in `frontend/app.js`: microphone denied, connection lost, service limit (503) → friendly messages (FR-013); end the session when the page is hidden (phone locked / app switched); every ending, including errors, goes to feedback_loading with the turns spoken so far (data-model.md state transitions)
-- [ ] T024 [US1] Validate all User Story 1 Gherkin scenarios in `specs/001-voice-conversation-practice/spec.md` and related edge cases manually on desktop (quickstart.md step 4)
-- [ ] T025 [US1] Deploy to Render and run the first iPhone test per `specs/001-voice-conversation-practice/quickstart.md` steps 5-6: partner audible, no echo, user understood, timer and End work
+- [X] T024 [US1] Validate all User Story 1 Gherkin scenarios in `specs/001-voice-conversation-practice/spec.md` and related edge cases manually on desktop (quickstart.md step 4)
+- [X] T025 [US1] Deploy to Render and run the first iPhone test per `specs/001-voice-conversation-practice/quickstart.md` steps 5-6: partner audible, no echo, user understood, timer and End work
 
 **Checkpoint**: daily speaking practice works on desktop and iPhone - usable MVP
 
