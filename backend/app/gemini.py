@@ -65,11 +65,11 @@ def _realtime_input_config(talk_mode: str) -> dict:
     }
 
 
-def _live_connect_config(talk_mode: str) -> dict:
+def _live_connect_config(talk_mode: str, system_instruction: str) -> dict:
     """Session settings locked into the ephemeral token (research R2)."""
     live_config: dict = {
         "response_modalities": ["AUDIO"],
-        "system_instruction": prompts.PARTNER_SYSTEM_INSTRUCTION,
+        "system_instruction": system_instruction,
         "input_audio_transcription": {},
         "output_audio_transcription": {},
         "realtime_input_config": _realtime_input_config(talk_mode),
@@ -81,8 +81,11 @@ def _live_connect_config(talk_mode: str) -> dict:
     return live_config
 
 
-def create_live_token(api_key: str, talk_mode: str) -> dict:
+def create_live_token(api_key: str, talk_mode: str, system_instruction: str) -> dict:
     """Create a one-use ephemeral token for one Gemini Live session.
+
+    `system_instruction` is Fidgy's full instruction for this session (base rules + the chosen
+    topic, built by app.topics - feature 004).
 
     Returns the fields of the /api/live-token response (contracts/api.md).
     """
@@ -98,7 +101,7 @@ def create_live_token(api_key: str, talk_mode: str) -> dict:
                 + datetime.timedelta(seconds=config.LIVE_TOKEN_SESSION_START_SECONDS),
                 "live_connect_constraints": {
                     "model": config.LIVE_MODEL,
-                    "config": _live_connect_config(talk_mode),
+                    "config": _live_connect_config(talk_mode, system_instruction),
                 },
             }
         )
@@ -113,6 +116,7 @@ def create_live_token(api_key: str, talk_mode: str) -> dict:
         "expires_at": expire_time.isoformat().replace("+00:00", "Z"),
         "kickoff_message": prompts.KICKOFF_MESSAGE,
         "wrap_up_message": prompts.WRAP_UP_MESSAGE,
+        "nudge_message": prompts.NUDGE_MESSAGE,  # after silence (feature 004, FR-020)
     }
 
 
