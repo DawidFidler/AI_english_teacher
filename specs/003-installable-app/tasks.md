@@ -48,7 +48,7 @@ description: "Task list for feature 003 - Installable App"
 
 - [X] T004 [US1] Add the head tags from contracts/pwa.md to `frontend/index.html` (manifest link, apple-touch-icon, `mobile-web-app-capable`, `apple-mobile-web-app-title`, status bar style `default`, `theme-color`); keep `viewport-fit=cover`
 - [X] T005 [US1] Check `frontend/styles.css` safe-area paddings cover all four screens in standalone mode (FR-005); add `env(safe-area-inset-*)` where content can reach the screen edges
-- [ ] T006 [US1] Owner validation: desktop (DevTools Application > Manifest, quickstart.md); iPhone after merge (spec US1 scenarios)
+- [X] T006 [US1] Owner validation: desktop (DevTools Application > Manifest, quickstart.md); iPhone after merge (spec US1 scenarios) - confirmed by the owner on the iPhone 2026-12-13
 
 ---
 
@@ -85,7 +85,7 @@ description: "Task list for feature 003 - Installable App"
 
 - [X] T014 [P] [US4] Write `docs/install-on-iphone.md` (FR-012): add to home screen, first launch and the passcode, microphone permission, first launch after a break can take up to a minute, how updates arrive, removing the app, troubleshooting (offline page, re-adding the icon)
 - [X] T015 [US4] Link the guide from `README.md`
-- [ ] T016 [US4] Owner validation: install on the iPhone using only the guide (SC-001)
+- [X] T016 [US4] Owner validation: install on the iPhone using only the guide (SC-001) - confirmed by the owner 2026-12-13
 
 ---
 

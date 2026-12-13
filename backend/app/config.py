@@ -6,10 +6,24 @@ Secrets come only from environment variables (Constitution IV).
 
 import os
 
-# --- Conversation session (FR-007, research R5) ---
-SESSION_SECONDS = 300  # target session length: 5 minutes
-WRAP_UP_AT_SECONDS = 280  # ask the partner to say goodbye at 4:40
-HARD_STOP_SECONDS = 330  # close the session no matter what at 5:30
+# --- Conversation session (FR-007, research R5; lengths: feature 004 research R6) ---
+SESSION_LENGTHS_SECONDS = (180, 300, 600)  # 3, 5 and 10 minutes to choose from
+SESSION_SECONDS = 300  # default length: 5 minutes (selected every time)
+WRAP_UP_LEAD_SECONDS = 20  # ask the partner to say goodbye 20 s before the end
+HARD_STOP_GRACE_SECONDS = 30  # close the session no matter what 30 s after the end
+
+
+def session_timing(seconds: int) -> dict:
+    """Timing of one session length (feature 004 data-model.md SessionLength)."""
+    return {
+        "seconds": seconds,
+        "wrap_up_at_seconds": seconds - WRAP_UP_LEAD_SECONDS,
+        "hard_stop_seconds": seconds + HARD_STOP_GRACE_SECONDS,
+    }
+
+
+WRAP_UP_AT_SECONDS = session_timing(SESSION_SECONDS)["wrap_up_at_seconds"]  # 4:40 for 5 minutes
+HARD_STOP_SECONDS = session_timing(SESSION_SECONDS)["hard_stop_seconds"]  # 5:30 for 5 minutes
 
 # --- Passcode and access (FR-014, FR-017, research R7) ---
 MAX_ATTEMPTS = 5  # wrong passcodes in a row before the lock-out

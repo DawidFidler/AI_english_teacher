@@ -3,6 +3,7 @@
 import base64
 import binascii
 import logging
+import random
 from collections.abc import Callable
 from pathlib import Path
 from typing import Literal
@@ -12,7 +13,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from app import config
+from app import config, topics
 from app.access import AccessGuard
 from app.gemini import (
     GeminiUnavailableError,
@@ -51,6 +52,8 @@ class UnlockRequest(BaseModel):
 
 class LiveTokenRequest(BaseModel):
     talk_mode: Literal["auto", "button"] = "auto"  # must match config.TALK_MODES
+    topic_id: str = Field(default=topics.DEFAULT_TOPIC_ID, max_length=64)  # feature 004
+    session_seconds: int = config.SESSION_SECONDS  # one of config.SESSION_LENGTHS_SECONDS
 
 
 class TurnIn(BaseModel):
@@ -85,8 +88,9 @@ def decode_audio(audio_wav_base64: str | None) -> bytes | None:
 
 def create_app(
     guard: AccessGuard | None = None,
-    live_token_creator: Callable[[str], dict] | None = None,
+    live_token_creator: Callable[[str, str], dict] | None = None,
     feedback_generate: Callable[[list], str] | None = None,
+    rng: random.Random | None = None,
 ) -> FastAPI:
     """Build the app. Tests pass fakes; production reads secrets from the environment."""
     if guard is None:
@@ -94,11 +98,14 @@ def create_app(
     if live_token_creator is None:
         api_key = config.read_secret("GEMINI_API_KEY")
 
-        def live_token_creator(talk_mode: str) -> dict:
-            return create_live_token(api_key, talk_mode)
+        def live_token_creator(talk_mode: str, system_instruction: str) -> dict:
+            return create_live_token(api_key, talk_mode, system_instruction)
 
     if feedback_generate is None:
         feedback_generate = feedback_generator(config.read_secret("GEMINI_API_KEY"))
+
+    if rng is None:
+        rng = random.Random()  # free-chat angle and "Surprise me" (feature 004, research R3)
 
     app = FastAPI(title="AI English Teacher")
     app.state.guard = guard
@@ -144,6 +151,9 @@ def create_app(
             "session_seconds": config.SESSION_SECONDS,
             "wrap_up_at_seconds": config.WRAP_UP_AT_SECONDS,
             "hard_stop_seconds": config.HARD_STOP_SECONDS,
+            "default_topic_id": topics.DEFAULT_TOPIC_ID,  # feature 004
+            "session_lengths": [config.session_timing(s) for s in config.SESSION_LENGTHS_SECONDS],
+            "topics": topics.catalogue(),
         }
 
     @app.post("/api/live-token")
@@ -151,8 +161,18 @@ def create_app(
         body: LiveTokenRequest | None = None, _: str = Depends(require_access)
     ) -> dict:
         talk_mode = body.talk_mode if body else config.TALK_MODES[0]
+        topic_id = body.topic_id if body else topics.DEFAULT_TOPIC_ID
+        session_seconds = body.session_seconds if body else config.SESSION_SECONDS
+        if session_seconds not in config.SESSION_LENGTHS_SECONDS:  # before any AI usage (FR-015)
+            raise ApiError(422, "unknown_length", "This session length is not available.")
+        if not topics.is_known(topic_id):  # checked before any AI usage (feature 004 FR-010)
+            raise ApiError(
+                422, "unknown_topic", "This topic is not available. Please choose another one."
+            )
+        resolved, surprise = topics.resolve_choice(topic_id, rng)
+        instruction = topics.build_partner_instruction(resolved, surprise, session_seconds)
         try:
-            return live_token_creator(talk_mode)
+            result = live_token_creator(talk_mode, instruction)
         except GeminiUnavailableError as exc:
             logger.warning("Live token failed: %s", exc)
             raise ApiError(
@@ -161,6 +181,7 @@ def create_app(
                 "Practice is unavailable right now (the free AI limit may be reached). "
                 "Please try again later.",
             )
+        return {**result, "topic": topics.public_topic(resolved), "session_seconds": session_seconds}
 
     @app.post("/api/feedback")
     def feedback(body: FeedbackRequest, _: str = Depends(require_access)) -> dict:

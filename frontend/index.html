@@ -43,18 +43,45 @@
     <section id="view-start" class="view" hidden>
       <div class="stage">
         <div class="ring"><div id="start-avatar" class="avatar-slot"></div></div>
-        <p class="speech-bubble">Ready for 5 minutes of English conversation?</p>
-        <div class="panel center">
-        <fieldset class="talk-mode">
-          <legend>How do you want to talk?</legend>
-          <label><input type="radio" name="talk-mode" value="auto" checked> Automatic - the partner replies after a pause</label>
-          <label><input type="radio" name="talk-mode" value="button"> Button - tap "Speak", then "Done"</label>
-        </fieldset>
+        <p class="speech-bubble start-greeting">Ready for some English conversation?</p>
+        <div class="panel center start-panel">
+        <!-- What to talk about (feature 004, FR-016): the card opens the choice panel below -->
+        <button id="topic-card" type="button" class="topic-card" aria-haspopup="dialog">
+          <span id="topic-card-icon" class="topic-icon" aria-hidden="true"></span>
+          <span class="topic-text">
+            <span class="topic-caption">Topic</span>
+            <span id="topic-card-name" class="topic-name"></span>
+            <span id="topic-card-hint" class="topic-hint" hidden></span>
+          </span>
+          <span class="topic-change" aria-hidden="true">›</span>
+        </button>
+        <!-- Session length (feature 004, User Story 5): bubbles are built from the unlock response -->
+        <div class="option-row" role="radiogroup" aria-labelledby="length-label">
+          <span id="length-label" class="option-label">Length</span>
+          <div id="length-options" class="pill-row"></div>
+        </div>
+        <div class="option-row" role="radiogroup" aria-labelledby="mode-label">
+          <span id="mode-label" class="option-label">Talk</span>
+          <div class="pill-row">
+            <label class="pill"><input type="radio" name="talk-mode" value="auto" checked><span>Automatic</span></label>
+            <label class="pill"><input type="radio" name="talk-mode" value="button"><span>Button</span></label>
+          </div>
+        </div>
+        <p id="talk-mode-hint" class="hint mode-hint">Fidgy answers when you pause.</p>
         <button id="start-button" type="button" class="button primary big">Start</button>
         <p id="start-error" class="message error" role="alert" hidden></p>
         </div>
       </div>
     </section>
+
+    <!-- Choice panel for the topic (feature 004, FR-016, research R5) -->
+    <dialog id="topic-sheet" class="sheet" aria-labelledby="topic-sheet-title">
+      <div class="sheet-head">
+        <h2 id="topic-sheet-title">What do you want to talk about?</h2>
+        <button id="topic-sheet-close" type="button" class="sheet-close" aria-label="Close">×</button>
+      </div>
+      <div id="topic-sheet-groups"></div>
+    </dialog>
 
     <!-- View 3: session (User Story 1) -->
     <section id="view-session" class="view" hidden>
@@ -64,6 +91,7 @@
         <p class="partner-name hero-name">Fidgy</p>
       </div>
       <div class="panel hero-panel center">
+        <p id="session-topic" class="topic-chip" hidden></p>
         <p id="session-status" class="status">Connecting…</p>
         <!-- Time left as a calm bar, no numbers (FR-009, FR-010) -->
         <div id="time-bar" class="time-bar" role="progressbar" aria-label="Time left"

@@ -1,5 +1,8 @@
 # API Contract: Backend HTTP API
 
+> Feature 004 added `topics` to `/api/unlock` and `topic_id` / `topic` to `/api/live-token`:
+> see [specs/004-topics-and-scenes/contracts/api-changes.md](../../004-topics-and-scenes/contracts/api-changes.md).
+
 **Feature**: [../spec.md](../spec.md) | **Data model**: [../data-model.md](../data-model.md)
 
 Base URL: the app's own origin (frontend and API are served by the same service).

@@ -28,11 +28,13 @@ class FakeLiveTokens:
     def __init__(self) -> None:
         self.calls = 0
         self.last_talk_mode: str | None = None
+        self.last_instruction: str | None = None
         self.fail_with: Exception | None = None
 
-    def __call__(self, talk_mode: str) -> dict:
+    def __call__(self, talk_mode: str, system_instruction: str) -> dict:
         self.calls += 1
         self.last_talk_mode = talk_mode
+        self.last_instruction = system_instruction
         if self.fail_with is not None:
             raise self.fail_with
         return {
@@ -41,6 +43,7 @@ class FakeLiveTokens:
             "api_version": "v1alpha",
             "talk_mode": talk_mode,
             "expires_at": "2026-12-12T12:30:00Z",
+            "nudge_message": "Continue.",
         }
 
 
