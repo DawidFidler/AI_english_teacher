@@ -2,6 +2,9 @@
  * Theme: the ONE place for colours (FR-019). Fidgy's look is in img/fidgy/ (FR-005).
  * Colour mood "playful violet" - values and contrast ratios: specs/002-partner-look-and-feel/research.md R4.
  * Change a value here and every screen follows.
+ * Copies of --color-bg that cannot read CSS variables (feature 003, research R4) - update them too:
+ * manifest.json (theme_color, background_color), theme-color meta in index.html and offline.html,
+ * and the background of img/icons/icon-maskable-512.png.
  */
 
 :root {

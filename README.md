@@ -41,6 +41,11 @@ settings.
 Render free web service, auto-deployed on every push to `main`. Settings are in
 [quickstart.md](specs/001-voice-conversation-practice/quickstart.md) (section 6).
 
+## Install on the iPhone
+
+The app can be added to the iPhone home screen and opened like a normal app (feature 003).
+See [docs/install-on-iphone.md](docs/install-on-iphone.md).
+
 ## Learning notes
 
 How this project was built step by step with Spec Kit: [docs/learning](docs/learning/README.md).

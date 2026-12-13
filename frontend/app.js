@@ -504,6 +504,16 @@ function init() {
   state.startAvatar = mountAvatar($("start-avatar"), { greeting: true });
   mountAvatar($("passcode-avatar"), { greeting: true }); // FR-020
   showView("passcode");
+  registerServiceWorker();
+}
+
+// Installable app (feature 003, research R3): the service worker only shows an offline page.
+// It never caches the app, so a failure here just means no offline page - never block the app.
+function registerServiceWorker() {
+  if (!("serviceWorker" in navigator)) return;
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch((err) => console.warn("Service worker not registered:", err));
+  });
 }
 
 init();
