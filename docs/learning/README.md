@@ -15,6 +15,7 @@ and **GitHub Spec Kit**, written while building it. One file per step.
 | 08 | [Change in progress](08-change-in-progress.md) | Changing an unfinished feature the SDD way |
 | 09 | [Git branches](09-git-branches.md) | Spec Kit git extension, branch per feature, pull requests |
 | 10 | [Feature 002](10-feature-002.md) | Second feature on a branch: review stops, design change, stable IDs |
+| 11 | [Feature 003](11-feature-003.md) | Installable app (PWA): manifest, service worker, cutting scope |
 
 ## The big picture
 

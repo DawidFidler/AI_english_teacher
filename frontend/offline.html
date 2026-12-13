@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#EEEDFE">
+  <title>No connection - AI English Teacher</title>
+  <!-- Shown by sw.js when the app is opened without internet (feature 003, FR-009).
+       Self-contained on purpose: only theme.css and the icon are cached for it. -->
+  <link rel="stylesheet" href="/theme.css">
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--color-text);
+      background: linear-gradient(160deg, var(--color-bg), var(--color-bg-end));
+      text-align: center;
+    }
+    .card {
+      max-width: 340px;
+      padding: 28px 24px;
+      border-radius: 24px;
+      background: var(--color-surface);
+    }
+    img { width: 96px; height: 96px; border-radius: 50%; }
+    h1 { font-size: 1.4rem; margin: 16px 0 8px; }
+    p { color: var(--color-text-muted); margin: 0 0 20px; line-height: 1.4; }
+    button {
+      font: inherit;
+      font-weight: 600;
+      color: var(--color-surface);
+      background: var(--color-primary);
+      border: 0;
+      border-radius: 999px;
+      padding: 14px 32px;
+      min-height: 48px;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <img src="/img/icons/icon-192.png" alt="Fidgy">
+    <h1>No internet connection</h1>
+    <p>Fidgy needs the internet to talk with you. Check your connection and try again.</p>
+    <button id="retry" type="button">Try again</button>
+  </main>
+  <script>
+    document.getElementById("retry").addEventListener("click", () => location.assign("/"));
+  </script>
+</body>
+</html>

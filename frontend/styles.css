@@ -22,6 +22,9 @@ body {
   max-width: 560px;
   margin: 0 auto;
   padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+  /* Landscape on a notched iPhone: keep content clear of the notch side (feature 003, FR-005) */
+  padding-left: max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
 }
 
 /* Title: large bold text (needs 3:1); primary is 6.0:1 at the top of the page, 4.45:1 at the very bottom. */
